@@ -15,8 +15,11 @@ export function Formula({ value }: { value: string }) {
     />
   )
 }
-export function Text({ text }: { text: string }) {
-  return <>{text.split('$').map((x, i) => (i % 2 ? <Formula key={i} value={x} /> : x))}</>
+export function Text({ text }: { text?: string }) {
+  const safe = text ?? ''
+  const parts = safe.split('$')
+  if (parts.length % 2 === 0) return <>{safe}</>
+  return <>{parts.map((x, i) => (i % 2 ? <Formula key={i} value={x} /> : x))}</>
 }
 export function QuizBox({
   quiz: q,

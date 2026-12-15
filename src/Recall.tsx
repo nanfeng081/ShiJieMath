@@ -1,9 +1,11 @@
 import {useState} from 'react'
 import {Text} from './ui'
-import {recall,numeric} from './recallData'
-export {numeric} from './recallData'
+import {recall,numeric,hasRecall} from './recallData'
+export {numeric,hasRecall} from './recallData'
 export function Recall({id,round,record}:{id:string;round:number;record?:(ok:boolean)=>void}){
- const [ask,x,why]=recall(id,round)
+ const item=recall(id,round)
+ if(!item)return <div className="recall"><small>本节暂无换数填空复习题，请直接回顾上方原理与真题要点。</small></div>
+ const [ask,x,why]=item
  const [value,type]=useState(''),[state,update]=useState(''),[tried,mark]=useState(false)
  return <div className="recall"><small>{record?'到期复习 · 首次提交后再安排下一次':'换数再试 · 只练习，不改变复习时间'}</small>
  <p><Text text={ask}/></p>
@@ -21,4 +23,3 @@ function pretty(x:number){
  for(let y=2;y<=1000;y++)if(Math.abs(Math.round(y*x)-y*x)<1e-9)return Math.round(y*x)+'/'+y
  return String(x)
 }
-

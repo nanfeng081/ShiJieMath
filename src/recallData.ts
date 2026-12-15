@@ -1,5 +1,6 @@
 type Item=[string,number,string]
-export function recall(id:string,round:number):Item{
+export function hasRecall(id:string){return !!recall(id,0)}
+export function recall(id:string,round:number):Item|undefined{
  const t=round%5,n=t+2,m=n+2,a=2*n,b=3*n
  const variants:Record<string,Item>={
  negative:[`x＝−${n}，求 x³。`,-(n**3),'先把负数放进括号，再乘三次。'],

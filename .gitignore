@@ -4,6 +4,8 @@ node_modules/
 /dist/
 test-results/
 *.log
+__pycache__/
+*.pyc
 
 # Private student records & internal research notes (never publish!)
 docs/

@@ -524,6 +524,7 @@ export function BasicVisual({id}:{id:string}){
  {L(160,105,199,105,blue)}{L(199,105,199,105+b,blue,true)}{L(160,105,199,105+b,orange,true)}{T(179,98,'a')}{T(210,111+b/2,'b')}</>)}
  {pick(['比值 1','√7','√(5/6)'])}</>,'橙点比蓝点更靠外。e² ＝ 1 ＋ '+['1','7','5/6'][k]+' ＝ '+['2','8','11/6'][k]+'。')
  }
+ if(!['axes','focus26','point24','corner25'].includes(id))return null
  const corner=id==='corner25',pt=id==='point24'
  const a=92,c=a*(corner?Math.sqrt(8)/3:pt ? .5 : (k+2)/10),b=Math.sqrt(a*a-c*c)
  return box(corner?'连接下顶点和右顶点':pt?'最高点降到一半时，横坐标是多少？':'向两侧拉开焦点，观察高度',<>

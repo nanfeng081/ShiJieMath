@@ -156,7 +156,7 @@ function Chapter({link}:{link:(id:string)=>void}){
 }
 type Link={id:string;title:string;tip:string;status:string;url:string}
 export function Trial({list,Mark}:{list:Link[];Mark:()=>React.JSX.Element}){
- const [at,select]=useState(()=>{try{return Number(localStorage.getItem('trial-stage'))||0}catch{return 0}})
+ const [at,select]=useState(()=>{try{const n=Number(localStorage.getItem('trial-stage'))||0;return Math.min(Math.max(0,n),groups.length-1)}catch{return 0}})
  const [active,open]=useState('')
  const [query,setQuery]=useState('')
  const [filter,apply]=useState(0)

@@ -8,7 +8,7 @@ import './foundation.css'
 import {ReadPrompt} from './ReadPrompt'
 import {QuickDiagnosis} from './QuickDiagnosis'
 import {PaperCheck} from './PaperCheck'
-import {Recall} from './Recall'
+import {Recall,hasRecall} from './Recall'
 import {ExamWalkthrough} from './ExamWalkthrough'
 import {MascotCard,personas,pickPersona} from './Mascot'
 
@@ -30,8 +30,8 @@ export function Foundation({id,link,exit}:{id:string;link:(id:string)=>void;exit
  const f=foundations[id]
  const [repeat]=useState(()=>due(id)),[round]=useState(()=>progress(id).round??0)
  const [reviewed,showResult]=useState(false)
- const [order]=useState(()=>{const a=[0,1,2]
- for(let i=2;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+ const [order]=useState(()=>{const a=f.options.map((_,idx)=>idx)
+ for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
  return a})
  const [step,change]=useState(()=>due(id)?3:progress(id).step??0)
  const [hint,reveal]=useState(0),[choice,answer]=useState(-1),[lost,warn]=useState(false)
@@ -58,16 +58,16 @@ export function Foundation({id,link,exit}:{id:string;link:(id:string)=>void;exit
  </MascotCard>}
  <PaperCheck id={id} link={link}/>{hint<f.hints.length&&<button className="reveal" onClick={()=>reveal(hint+1)}>只看一步提示　{hint}/{f.hints.length}</button>}
  <ExamWalkthrough id={id} exam={f.exam} ask={f.ask} steps={f.hints} result={f.result} visual={id==='dataTable'?<Table/>:<BasicVisual id={id}/>}/></>}
- {step===3&&repeat&&<><Recall id={id} round={round} record={ok=>{if(reviewed)return;save({step:3,round:round+1,recent:ok,recovered:ok,due:Date.now()+day*(ok?7:1)});showResult(true)}}/>{reviewed&&<small>{badge(id)}</small>}</>}
- {step===3&&!repeat&&<><small>独立小测 · 改换条件，先写结果再选。只记录本轮第一次作答。</small><p><Text text={f.test}/></p>
+ {step===3&&repeat&&hasRecall(id)&&<><Recall id={id} round={round} record={ok=>{if(reviewed)return;save({step:3,round:round+1,recent:ok,recovered:ok,due:Date.now()+day*(ok?7:1)});showResult(true)}}/>{reviewed&&<small>{badge(id)}</small>}</>}
+ {step===3&&(!repeat||!hasRecall(id))&&<><small>独立小测 · 改换条件，先写结果再选。只记录本轮第一次作答。</small><p><Text text={f.test}/></p>
  <div className="choices">{order.map(j=><button key={j} disabled={choice===f.correct&&choice!==j} aria-pressed={choice===j} onClick={()=>select(j)}><Text text={f.options[j]}/></button>)}</div>
  {choice>=0&&<><MascotCard id={id} stage={f.stage} size="chibi" mood={choice===f.correct?'happy':'sad'} asStatus prefix={choice===f.correct?'这次答对了。':'再检查一下。'} richText={f.feedback[choice]}/><small>{badge(id)}。答对一道题还需要隔天复查。</small></>}
- {choice===f.correct&&<details><summary>不用选项，换数再算一次</summary><Recall id={id} round={round+2}/></details>}
+ {choice===f.correct&&hasRecall(id)&&<details><summary>不用选项，换数再算一次</summary><Recall id={id} round={round+2}/></details>}
  {choice>=0&&choice!==f.correct&&<QuickDiagnosis id={id} link={link}/>}
  {choice>=0&&choice!==f.correct&&<button className="jump" onClick={()=>go(1)}>回到这一步的原理</button>}
  </>}
  <div className="turns"><button disabled={!step} onClick={()=>go(step-1)}>上一步</button><button onClick={()=>step===3?exit():go(step+1)}>{['看原理','试做真题','独立做一次','回到目录'][step]}</button></div>
  {f.back&&<button className="jump" onClick={()=>link(f.back)}>← 先补　{title(f.back)}</button>}
- <button className="jump branch" onClick={()=>link(f.next)}>接着学　{title(f.next)} →</button>
+ {f.next&&title(f.next)&&<button className="jump branch" onClick={()=>link(f.next)}>接着学　{title(f.next)} →</button>}
  </article>
 }
