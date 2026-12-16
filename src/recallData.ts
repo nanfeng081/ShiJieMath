@@ -1,4 +1,5 @@
-type Item=[string,number,string]
+import type {QuestionFigures,References} from './Visual'
+type Item=[string,number,string,(References & {figures?:QuestionFigures})?]
 export function hasRecall(id:string){return !!recall(id,0)}
 export function recall(id:string,round:number):Item|undefined{
  const t=round%5,n=t+2,m=n+2,a=2*n,b=3*n
@@ -15,8 +16,8 @@ export function recall(id:string,round:number):Item|undefined{
  expCross:[`若条件甲要求 t＜${n+2}，条件乙要求 t＞${n+5}，同时满足两者的整数 t 有几个？`,0,`区间 (−∞,${n+2}) 与 (${n+5},+∞) 没有重叠，交集为空。`],
  rate:[`y＝${n}x＋${a} ln x 在 x＝2 处的切线斜率是多少？`,n+n,'直线项的斜率是 x 的系数，另一项的系数除以 2。'],
  reverse:[`直线 y＝2x＋${n} 与 y＝eˣ＋x＋a 相切，a 等于多少？`,n-1,'斜率相等时 x＝0，两条线在这里等高，1＋a 是直线截距。'],
- dataTable:[`图书馆有 120 人，借小说的 40 人中有 ${a} 名高三学生。高三学生一共有 30 人。从借小说的人中随机抽一个，是高三学生的概率是多少？`,a/40,`只在借小说的 40 人中抽。高三学生占 ${a}/40。`],
- fraction:[`水箱装满水，用掉 1/${n}，再用掉剩余的一半。第二次用掉整箱的几分之几？`,(n-1)/(2*n),`先剩下 ${n-1}/${n}，再乘 1/2。`],
+ dataTable:[`图书馆有 120 人，借小说的 40 人中有 ${a} 名高三学生。高三学生一共有 30 人。从借小说的人中随机抽一个，是高三学生的概率是多少？`,a/40,`只在借小说的 40 人中抽。高三学生占 ${a}/40。`,{figures:{helper:{kind:'groups',total:120,group:40,subset:a,label:'借小说',subsetLabel:'高三学生'}}}],
+ fraction:[`水箱装满水，用掉 1/${n}，再用掉剩余的一半。第二次用掉整箱的几分之几？`,(n-1)/(2*n),`先剩下 ${n-1}/${n}，再乘 1/2。`,{figures:{solution:{kind:'fraction',parts:n}}}],
  subset:[`B 中有 −2、−1、0、1、2、3。A 的条件是 −8＜x³＜${[8,9,1,0,28][t]}。交集里有几个数？`,[3,4,2,1,5][t],'依次检查 −8、−1、0、1、8、27，两边都不能取等号。'],
  complement:[`全集为小于 ${n+8} 的正整数，去掉 {2，4，6，8}，剩几个元素？`,n+3,`共有 ${n+7} 个正整数，再划掉四个。`],
  coordinates:[`位移 (−${n}，3) 和 (${n}，${m}) 首尾相接，合位移有多长？`,3+m,'横向抵消，竖向直接相加。'],

@@ -1,4 +1,6 @@
-type Lesson={
+import type {References,QuestionFigures} from './Visual'
+type Lesson=References & {
+ figures?:QuestionFigures
  stage:0|1|2|3|4; name:string; aim:string; book:string; exam:string
  intro:string; why:string; rule:string
  ask:string; hints:string[]; result:string
@@ -7,6 +9,7 @@ type Lesson={
 }
 export const foundations:Record<string,Lesson>={
 dataTable:{
+ figures:{helper:{kind:'groups',total:100,group:30,subset:12,label:'合唱队',subsetLabel:'女生'}},
  stage:0,name:'读表 · 哪些人算在分母里',aim:'先圈定人群，再数其中符合要求的人。',book:'选择性必修三 7.1 条件概率',exam:'2025 第 15 题第 1 问 · 整题 13 分，首问未单列',
  intro:'如果只在戴眼镜的同学中抽一个人，没戴眼镜的人还有机会被抽中吗？没有。“在……中”已经帮你缩小了范围。',
  why:'表格里，上面的标题管一整列，左边的标题管一整行。先选题目限定的那一列，顺着它找到底部的合计，再回到患病这一行找交叉格。',
@@ -17,6 +20,7 @@ dataTable:{
  test:'全校 100 人中有 30 人参加合唱，女生共 50 人，其中 12 人参加合唱。从合唱队中随机抽一人，是女生的概率为？',
  options:['12/100','12/50','12/30'],correct:2,feedback:['只有全校都能抽到时才除以 100。','这算的是从女生中抽到合唱队员的概率。','合唱队的 30 人都有机会，符合要求的是其中 12 人。'],back:'fraction',next:'chance'},
 fraction:{
+ figures:{solution:{kind:'fraction',parts:4}},
  stage:0,name:'分数 · 把部分和整体对上',aim:'看懂几分之几，约分、求剩余和相乘。',book:'初中衔接 · 必修二 10.1',exam:'2026 第 17 题第 1 问 · 运算准备，不单计分',
  intro:'把一块饼等分成 3 份，拿走 1 份。横线下的 3 说整块分成多少份，上面的 1 说拿走多少份。每一份必须一样大。',
  why:'每份再切成两半，整块变成 6 小份，拿走的那块占 2 小份。大小没变，所以 2/6 和 1/3 相等。分子分母同除以 2，叫约分。',

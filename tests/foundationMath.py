@@ -1,10 +1,9 @@
 from sympy import I, Rational as R, simplify, solve, symbols, sqrt, Eq, pi, Matrix
-from pathlib import Path
-import json
-archive=json.loads(Path('docs/system/knowledge.json').read_text(encoding='utf8'))
-for paper in ('24','25','26'):
- assert Path('research/exams/AH'+paper+'.txt').exists()
-print({key:v['score'] for key,v in archive['parents'].items() if key[-2:] in ['15','16','17','18'] and key[:4] in ['2024','2025','2026']})
+from public_scores import papers, parents
+for year in (2024, 2025, 2026):
+ assert any(item.startswith(str(year)+'-') for item in papers)
+assert parents['2024-15']['score']==13 and parents['2025-16']['score']==15
+print(parents)
 x,a,b,c,z,r,n=symbols('x a b c z r n')
 assert {i for i in [-3,-1,0,2,3] if -5<i**3<5}=={-1,0}
 assert len(set(range(1,9))-{1,3,5})==5

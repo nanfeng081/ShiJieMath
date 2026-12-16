@@ -3,6 +3,10 @@ export default defineConfig({
   testDir: './tests',
   testMatch: '*.spec.ts',
   timeout: 90000,
+  webServer: {
+    command: 'npm run build && node server.mjs', url: 'http://127.0.0.1:4173',
+    env: { SHIJIE_LOOPBACK: '1' }, reuseExistingServer: process.env.SHIJIE_LOOPBACK==='1',
+  },
   workers: 2,
   reporter: 'list',
   use: {

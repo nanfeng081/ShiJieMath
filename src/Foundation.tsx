@@ -1,3 +1,5 @@
+import {storage} from './storage'
+import {QuestionArt,Citation,Enlarge} from './Visual'
 import {useState} from 'react'
 import {Text} from './ui'
 import {BasicVisual,Table} from './BasicVisual'
@@ -18,7 +20,7 @@ type RecordStep={step?:number;due?:number;first?:boolean;recovered?:boolean;roun
 const cache:Record<string,RecordStep>={}
 export function progress(id:string):RecordStep{
  if(cache[id])return cache[id]
- try{return JSON.parse(localStorage.getItem('base-v1-'+id)||'{}')||{}}catch{return {}}
+ try{return JSON.parse(storage.getItem('base-v1-'+id)||'{}')||{}}catch{return {}}
 }
 export function due(id:string){const r=progress(id);return !!r.due&&r.due<=Date.now()}
 export function badge(id:string){
@@ -37,7 +39,7 @@ export function Foundation({id,link,exit}:{id:string;link:(id:string)=>void;exit
  const [hint,reveal]=useState(0),[choice,answer]=useState(-1),[lost,warn]=useState(false)
  const save=(patch:RecordStep)=>{
  const r=cache[id]={...progress(id),...patch}
- try{localStorage.setItem('base-v1-'+id,JSON.stringify(r))}catch{warn(true)}
+ try{storage.setItem('base-v1-'+id,JSON.stringify(r))}catch{warn(true)}
  }
  const go=(i:number)=>{change(i);save({step:i});window.scrollTo(0,0)}
  const select=(j:number)=>{
@@ -46,12 +48,12 @@ export function Foundation({id,link,exit}:{id:string;link:(id:string)=>void;exit
  answer(j)
  }
  return <article className="leaf focus basic">
- <small>{bands[f.stage]} 分　·　{f.book}</small><h1>{f.name}</h1><div className="source">{f.exam}</div>
+ <small>{bands[f.stage]} 分　·　{f.book}</small><h1>{f.name}</h1><div className="source">{f.exam}</div><Citation source={f.source}/>
  <div className="pathway">{steps.map((s,i)=><button key={s} aria-pressed={step===i} onClick={()=>go(i)}>{s}</button>)}</div>
  {lost&&<small>浏览器禁止保存，关闭页面后进度可能丢失。</small>}
- {step===0&&<><MascotCard id={id} stage={f.stage} size="chibi" mood="idle" richText={f.intro}/><BasicVisual id={id}/></>}
+ {step===0&&<><MascotCard id={id} stage={f.stage} size="chibi" mood="idle" richText={f.intro}/><Enlarge><BasicVisual id={id}/></Enlarge></>}
  {step===1&&<><h2>为什么这样做？</h2><MascotCard id={id} stage={f.stage} size="chibi" mood="think" richText={f.why}/><div className="explain"><Text text={f.rule}/></div>
- <details><summary>带着这一步，再试一次</summary><BasicVisual id={id}/></details></>}
+ <details><summary>带着这一步，再试一次</summary><Enlarge><BasicVisual id={id}/></Enlarge></details></>}
  {step===2&&<><small>按原题拆步，先自己想一步，再随时展开下方可视化原题讲解（不用翻试卷）。</small><p><Text text={f.ask}/></p>{id==='dataTable'&&<Table plain/>}<ReadPrompt id={id}/>
  {hint>0&&<MascotCard id={id} stage={f.stage} size="chibi" mood="think">
   {f.hints.slice(0,hint).map((x,k)=><p key={x} className="clue">{k===0&&<b>{personas[pickPersona(id,f.stage)].hintLead}</b>}<Text text={x}/></p>)}
@@ -60,8 +62,9 @@ export function Foundation({id,link,exit}:{id:string;link:(id:string)=>void;exit
  <ExamWalkthrough id={id} exam={f.exam} ask={f.ask} steps={f.hints} result={f.result} visual={id==='dataTable'?<Table/>:<BasicVisual id={id}/>}/></>}
  {step===3&&repeat&&hasRecall(id)&&<><Recall id={id} round={round} record={ok=>{if(reviewed)return;save({step:3,round:round+1,recent:ok,recovered:ok,due:Date.now()+day*(ok?7:1)});showResult(true)}}/>{reviewed&&<small>{badge(id)}</small>}</>}
  {step===3&&(!repeat||!hasRecall(id))&&<><small>独立小测 · 改换条件，先写结果再选。只记录本轮第一次作答。</small><p><Text text={f.test}/></p>
+ <Citation source={f.questionSource}/><QuestionArt figures={f.figures} answered={choice>=0}/>
  <div className="choices">{order.map(j=><button key={j} disabled={choice===f.correct&&choice!==j} aria-pressed={choice===j} onClick={()=>select(j)}><Text text={f.options[j]}/></button>)}</div>
- {choice>=0&&<><MascotCard id={id} stage={f.stage} size="chibi" mood={choice===f.correct?'happy':'sad'} asStatus prefix={choice===f.correct?'这次答对了。':'再检查一下。'} richText={f.feedback[choice]}/><small>{badge(id)}。答对一道题还需要隔天复查。</small></>}
+ {choice>=0&&<><Citation source={f.solutionSource}/><MascotCard id={id} stage={f.stage} size="chibi" mood={choice===f.correct?'happy':'sad'} asStatus prefix={choice===f.correct?'这次答对了。':'再检查一下。'} richText={f.feedback[choice]}/><small>{badge(id)}。答对一道题还需要隔天复查。</small></>}
  {choice===f.correct&&hasRecall(id)&&<details><summary>不用选项，换数再算一次</summary><Recall id={id} round={round+2}/></details>}
  {choice>=0&&choice!==f.correct&&<QuickDiagnosis id={id} link={link}/>}
  {choice>=0&&choice!==f.correct&&<button className="jump" onClick={()=>go(1)}>回到这一步的原理</button>}

@@ -13,7 +13,7 @@ for(const w of [390,320,1280]){
  const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
  const tap=t=>p.getByRole('button',{name:t,exact:true}).first().tap()
  const home=async()=>{await p.waitForTimeout(260);await p.getByText('课程目录',{exact:true}).first().tap();await p.locator('.cover').waitFor()}
- const shot=async s=>{if(w===390)await p.screenshot({path:'research/reuse/book'+s+'.png'})}
+ const shot=async s=>{if(w===390)await p.screenshot({path:'test-results/reuse/book'+s+'.png'})}
  const drag=async el=>{
  await el.evaluate(e=>e.scrollIntoView({block:'center'}));await p.waitForTimeout(120)
  let box=await el.boundingBox()
@@ -21,7 +21,7 @@ for(const w of [390,320,1280]){
  await p.waitForTimeout(120)}
  await p.goto(pathToFileURL('delivery/拾阶数学·互动试读.html').href)
  await p.locator('.cover').waitFor()
- await fit();await shot('home');await p.locator('.cover').tap()
+ await fit();await shot('home');await tap('40～60');await p.locator('[data-item=normal]').tap()
  for(let i=0;i<11;i++){
  if([0,2,5,7].includes(i))await shot('step'+i)
  if(i===0){const view=p.locator('.prism');let before=await view.innerHTML();await drag(view);assert.notEqual(before,await view.innerHTML());await tap('放大');await tap('复位')}
@@ -31,7 +31,7 @@ for(const w of [390,320,1280]){
  if(i!==10)await tap('下一步')
  }
  await home()
- for(let [key,band] of [['angle','100～120'],['wave','60～80'],['slope','60～80'],['ellipse','80～100']]){
+ for(let [key,band] of [['angle','100～120'],['wave','60～80'],['slope','60～80'],['ellipse','40～60']]){
  await tap(band)
  await p.locator('[data-item='+key+']').tap()
  const f=p.frameLocator('iframe')

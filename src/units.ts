@@ -1,5 +1,6 @@
+import type {References} from './Visual'
 // step = [heading, explanation]. Exam marks are for the specified question only.
-export type Unit={stage:number;name:string;book:string;exam:string;aim:string;steps:string[][];ask:string;answer:string;back?:string;range?:number[]}
+export type Unit=References & {stage:number;name:string;book:string;exam:string;aim:string;steps:string[][];ask:string;answer:string;back?:string;range?:number[]}
 export const units:Record<string,Unit>={
 factor:{stage:0,name:'把式子看成正方形',book:'必修一 · 第 2 章／初中衔接',exam:'2024 第 3 题 · 整题 5 分',aim:'认出平方，解出未知数。还要会把向量垂直写成方程。',range:[-1,5,1,4],steps:[
 ['先想边长','边长为 x 的正方形，横、竖各减 2。先把 x 调到 5，再调到 2。剩下的小正方形什么时候消失？'],

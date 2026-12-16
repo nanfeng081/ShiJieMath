@@ -1,7 +1,7 @@
-# 拾阶教材「多 AI 接力」完整实战工作流（含跨学科避坑版）
+# 拾阶教材「多 AI 接力」完整实战工作流（v2027.3.0 跨学科实战版）
 
-> 这是《拾阶数学（ShiJieMath）》从 0 做到收获上千收藏的真实复盘，并融合了**高中历史《商鞅变法》跨学科实测**踩出来的核心工程经验。
-> 核心秘诀不是指望某一个 AI 一句话生成整本教材，而是**让擅长不同环节的 AI 各司其职，且每一轮小步快跑、及时看效果再迭代**。
+> 这是《拾阶数学（ShiJieMath）》的真实复盘，并结合 **物理《牛顿第二定律》** 与 **历史《商鞅变法》** 两个完整跨学科复刻示例及 v2027.3.0 工程规范更新。
+> 核心秘诀不是指望某一个 AI 一句话生成整本教材，而是**让擅长不同环节的 AI 各司其职，且每一轮小步快跑、及时真机验货再迭代**。
 
 ---
 
@@ -12,22 +12,24 @@
    │  搜集近 6 年目标考区真题卷、课标、教材目录与核心母题（每次只喂 500~1500 字精简切片）
    ▼
 [阶段 2] 考点拆解 + 搜轮子     (GPT / 强推理 AI)
-   │  ① 把大考点按难度/分数段纵向拆小（理科可 5 段，文科可按 100 分制拆 3~5 段）
-   │  ② 先搜 GitHub/GitCode 现成开源交互项目，避免重复造轮子
+   │  ① 按分数/能力阶梯纵向拆小（理科可 5 段，文科可按 100 分制拆 3~5 段）
+   │  ② 先搜 GitHub/GitCode 现成 MIT/Apache 2.0 开源交互项目，避免重复造轮子
    ▼
-[阶段 3] 小步快跑做交互原型     (Codex / Gemini / Claude 编码 Agent)
-   │  若基于本仓 React 源码做跨学科：先打 5 处最小解耦补丁（尤其 offline.mjs 白屏 Bug！）
-   │  若走 JSON 工坊路线：按 course-pack.schema.json 先做 1~3 节 → 验收后再做下一批
+[阶段 3] 小步快跑做交互原型     (Codex / Gemini / Antigravity / Claude 编码 Agent)
+   │  路线 A（推荐）：先跑 check-env.mjs（Node >=26.13.0）→ 改 src/storage.ts 的 scope 隔离进度
+   │    → 先做 1 节最小样例（按学科选专属交互，严禁给文科硬套数学模板）
+   │  路线 B（草案）：按 course-pack.schema.json 编写 1~3 节 pack.json
    ▼
-[阶段 4] 融入近 3 年真题小问    (编码 Agent + 自动质检)
-   │  脱纸可视化真题精讲（宿舍手机友好）+ 2~4 选 1 自测 + 变式巩固
-   │  理科跑 SymPy 符号验算；文科跳过 SymPy，重点查史实/主体与单 $ 符号防吞字
+[阶段 4] 融入真题、自测图与质检 (编码 Agent + 自动化脚本 + 学科事实核对)
+   │  脱纸可视化真题精讲 + 2~4 选 1 自测 + 按需配 figures.stem/helper/solution（防泄密）
+   │  理科：5 组换数（第 4 项传当轮参数给图）+ Python/SymPy 验算
+   │  文科：跳过 SymPy 与强造数字题，重点核对史实/主体与内容-图形一致性
    ▼
-[阶段 5] 助教角色与视觉收尾     (图像生成 AI + 编码 Agent)
-   │  内容基本定型后，统一加伴学助教形象、4 套正面表情反馈、首页搜索与柔和配色
+[阶段 5] 助教配置与视觉收尾     (图像生成 AI + src/mascotConfig.ts)
+   │  内容跑稳后，在 mascotConfig.ts 集中配置 personas/byLesson/byStage/stageHints 与 4 套表情
    ▼
-[阶段 6] 离线打包与合规开源     (offline.mjs / Android WebView / GitHub)
-      单文件离线 HTML + 零权限独立包名安卓 APK + GitHub Pages + 开源署名声明
+[阶段 6] 离线打包、验收与合规发布 (offline.mjs / npm run bundle / build-apk.ps1)
+      单文件离线 HTML + 390×844 & 1366×844 浏览器实测 + POSIX 正斜杠 ZIP 审计 + 可选独立包名 APK
 ```
 
 ---
@@ -36,53 +38,46 @@
 
 ### 阶段 1：用擅长国内联网搜索的 AI 搜集“弹药”（DeepSeek 等）
 
-- **做什么**：锁定目标学段与考区（如“2027 安徽高考”“全国中考数学”“高中历史纲要上”），整理**近 6 年真题高频考点分布、最新版课标边界、教材章节结构与易错误区**。
-- **切忌整本硬喂**：不要把整本教材或整套 PDF 一次性塞给 AI，每次只提取 **1 个小知识点对应的 500～1500 字精简资料**，产出质量才会稳。
-- **合规红线**：只提炼考情、概念与解题思路，不把出版社教材扫描件或盗版教辅放进公开仓库。
+- **做什么**：锁定目标学段与考区（如“2027 安徽高考”“全国中考物理”“高中历史纲要上”），整理**近 6 年高频考点、课标边界、教材目录与常见误区**，同时记录可选的出处元数据（书名、章节、页码、题号），便于后续填入 `source` / `questionSource` / `solutionSource`。
+- **切忌整本硬喂**：每次只提取 **1 个小知识点对应的 500～1500 字精简资料**（可参考 `examples/physics-newton2/source-material.md` 与 `examples/history-shangyang/source-material.md`）。
+- **合规红线**：不把出版社教材原件扫描件或盗版教辅放入公开仓库。
 
-### 阶段 2：用强推理 AI 拆透考点，并先去 GitHub 找现成轮子（GPT 等）
+### 阶段 2：用强推理 AI 拆透考点，并先搜现成开源轮子（GPT 等）
 
-1. **按“分数/能力阶梯”纵向拆考点（不按教材目录平铺）**
-   - 理科（数学/物理/化学）：按分数段拆解（如 `0-40` → `100-120`），再配「按目标选课」短路线，让弱科学生先拿稳保底分。
-   - 文科（历史/政治/地理）：按 100 分制拆 3～5 段，或按能力阶梯拆成 `基础梳理 → 审题拆解 → 核心原理 → 材料大题 → 综合迁移`。
-2. **先搜 GitHub / GitCode 开源交互项目，坚决不重复造轮子**
-   - 遇到 3D 立体几何、受力分析、电路仿真、地图可视化等，先搜 **MIT / Apache 2.0 / BSD** 开源项目。
-   - 本项目复用并保留署名的实例如：`gaoshu`（Apache 2.0，`https://gitcode.com/qzp001/gaoshu`）与 `math-viz-demos`（MIT License），详见仓库根目录 `THIRD_PARTY_NOTICES.md`。
+1. **按“分数/能力阶梯”纵向拆考点**
+   - 理科（数/理/化）：按分数段拆解，搭配「按目标选课」短路线，先拿稳保底分。
+   - 文科（史/政/地）：按 100 分制拆 3～5 段，或按能力阶梯拆成 `基础梳理 → 史料/审题拆解 → 核心原理 → 材料大题 → 综合迁移`。
+2. **先搜 GitHub / GitCode 开源交互项目，避免重复造轮子**
+   - 遇到 3D 立体几何、力学/电路仿真、分子结构、地理气候动画时，先搜 **MIT / Apache 2.0 / BSD** 开源项目；
+   - 审清开源协议并确认能断网本地运行（无外部 CDN），复用后在 `THIRD_PARTY_NOTICES.md` 与页面许可区完整保留出处与协议（参考 `gaoshu` 与 `math-viz-demos`）。
 
-### 阶段 3：小步快跑做交互原型（两条路线任选其一）
+### 阶段 3：小步快跑做交互原型（路线 A 保留最大自由度）
 
-#### 路线 A：直接基于本仓库 React 源码做跨学科改造（物理/化学/历史/政治/地理）
-- **动手前必打 5 处最小解耦补丁**（详见 [cross-subject-guide.md](./cross-subject-guide.md) 第四章），否则极易出现“改理科能跑、改文科白屏/崩溃”：
-  1. **`offline.mjs` 白屏修复（最致命！）**：务必把 `.replace('</body>', ...)` 放在 `.replace(/<script.*<\/script>/, ...)` **之前**，避开内嵌第三方 HTML 中的 `</body>` 被误替换成带反引号的协议文本导致 JS 语法错误白屏。
-  2. **`src/ui.tsx` 容忍单 `$` 符号**：当 `text.split('$').length % 2 === 0` 时按纯文本渲染，防止文科材料中的 `$500亿` 把后半段中文吞掉。
-  3. **`src/Foundation.tsx` 动态选项（2～4 项）+ 可选 `Recall`**：解除 `[0,1,2]` 死限制，无数值复习题时平滑跳过不崩溃。
-  4. **`src/Recall.tsx` & `src/recallData.ts` 空值兜底**：导出 `hasRecall(id)`，缺失复习题时不解构 `undefined`。
-  5. **`src/BasicVisual.tsx` 去掉默认画椭圆兜底**：未匹配新 ID 时 `return null`，避免文科课突然冒出数学椭圆。
-- **最小验证策略**：先拿 1 个知识点跑通 `tsc --noEmit` + `node offline.mjs --first` + 手机宽（390px）断网实测，亲眼确认正常后再每批 3～5 节扩充。
+- **开工前先自检**：运行 `node skills/shijie-content-studio/scripts/check-env.mjs`（确认 **Node.js >= 26.13.0** 与 `node_modules` 就绪）。
+- **第一步先设作用域隔离**：修改 `src/storage.ts` 中的 `scope = { subject: '<学科>', course: '<课程>' }`，全站 `localStorage` 前缀、IndexedDB 数据库名与 `<BackupPanel/>` JSON 备份自动与数学及其他学科隔离。
+- **按学科选交互，严防 AI 硬套数学模板**：
+  - 路线 A **不限定固定图形库或固定模板**——你可以用内嵌静态图、手写响应式 SVG、React 动态组件或本地开源模型；
+  - 理科可做滑块参数联动（如物理 `examples/physics-newton2/` 的受力矢量与撤力瞬间模拟）；
+  - 文科应选用时间轴、因果链、制度对比、主体视角切换（如历史 `examples/history-shangyang/` 的四栏切换图），**明确禁止 AI 给文科塞坐标系、数学椭圆或强造数值填空**。
+- **移动端竖屏从第一天就对齐**：SVG 用 `viewBox="0 0 320 <h>"`，接入 `<Enlarge>` 实现页内全屏放大与状态保留；滑块遵循 `touch-action: pan-y` 避免与页面纵滚打架。
 
-#### 路线 B：数据（JSON）与界面分离的通用内容工坊
-- 把课程写入符合 [course-pack.schema.json](./schema/course-pack.schema.json) 的 `pack.json`，与前端渲染引擎彻底解耦：
-  - 理科配 `functionPlot` / `numberLine` / `ratioBar` 滑块实验；
-  - 文科配 `timeline`（时间轴切换）或 `stageCards`（背景—措施—影响因果链 / 主体视角切换卡），详见 [visual-widgets.md](./visual-widgets.md)。
-- 每次只写 2～4 节，跑完 `validate-pack.mjs` 与（理科）`verify-math.py` 后立即预览手感。
+### 阶段 4：融合真题、按需加自测图与双重质检
 
-### 阶段 4：融合近 3 年真题小问 + 分学科质检
+- **脱纸精讲（宿舍手机友好）**：完整呈现原题/史料、采分点标签与分步图解，不要求学生翻纸质试卷。
+- **自测题图形（`figures.stem / helper / solution`）的使用原则**：
+  - 不是每道题都必须配图；只有当图能帮助读懂情景或纠偏误区时才配置；
+  - `stem` 与 `helper` 严禁泄密答案；解析图一律放 `solution`（首次有效作答后才挂载）；
+  - **绝不直接把参数不一致的讲解图借给自测题或换数题**；换数题通过 `src/recallData.ts` 第 4 项将当轮精确数值传给当轮 `figures`！
+- **双重校验（程序 + 内容与图形一致性）**：
+  - 静态与公开回归：`validate-lessons.mjs`、`tsc --noEmit`、`smoke-test.mjs`（主仓修改后另跑 `npm run test:public`）；
+  - 内容与图形一致性：逐项核对题干数据、互动图读数、选项反馈、换数答案与 `figures` 是否完全一致；理科用 Python + SymPy 复算，文科逐条对照原始资料核对史实与专有名词。
 
-- **宿舍/手机友好（脱纸精讲）**：把近 3 年真题拆解到对应小问，完整展示题干、关键词标签、图示与分步拆解，不要求学生手边翻纸质试卷。
-- **差异化巩固策略**：
-  - 理科（数/理/化）：每课配 3～5 组换数变式防背答案，并跑 `verify-math.py`（SymPy）杜绝 AI 算错数。
-  - 文科（史/政/地）：每课配 4 选 1 史料/时政/区域辨析题，每个干扰项写清错因（时空错位、偷换主体、以偏概全等），数值复习与 SymPy 自动跳过（历史关键年份/地理时差计算也可按需保留）。
-- **多屏宽回归**：在 `320px / 390px / 1280px` 三个宽度断网打开验证 0 报错、0 横向溢出。
+### 阶段 5：内容稳定后，通过 `src/mascotConfig.ts` 配置助教
 
-### 阶段 5：全部内容稳了，再加助教形象与情绪层
+- 不在前期沉迷画立绘；内容跑稳后，在 `src/mascotConfig.ts` 集中修改 `personas`、`byLesson`、`byStage`、`stageHints` 与 4 套正面表情（`idle` / `think` / `happy` / `sad`），具体课时分配 `byLesson[id]` 自动优先于 `byStage[stage]`。
 
-- **千万不要前期沉迷画立绘**。等内容跑稳 80% 以上，再统一接入：
-  - 按难度性格分工（活泼系讲基础鼓励，清冷严谨系讲中高压轴）；
-  - 每位助教 4 张正面表情（默认 `idle`、答对 `happy`、答错 `sad`、提示/原理 `think`）；
-  - 简洁自然的名字（不加中二后缀），配合柔和马卡龙色功能按钮和首页关键词搜索栏。
+### 阶段 6：离线打包、统一审计与可选 APK 封装
 
-### 阶段 6：单文件离线打包、安卓套壳与合规开源
-
-- **离线 HTML**：单文件发群/发微信就能直接离线打开，也能直接托管到 GitHub Pages。
-- **独立安卓 APK**：复用本仓库 `android-app/` 零权限原生 WebView 壳子，**跨学科务必修改 `AndroidManifest.xml` 与 `MainActivity.java` 的独立包名**（如 `com.shijie.history2027`），避免覆盖手机上已安装的拾阶数学；本地 `.keystore` 签名文件切勿上传公开仓库。
-- **跨学科本地缓存防串档**：改新学科时同步替换 `localStorage` 键前缀与 IndexedDB 库名。
+- **离线单文件 HTML**：运行 `node offline.mjs --first`（或 Creator Kit 内的 `node scripts/build-offline.mjs --out output/<名称>.html`），在 390×844 与 1366×844 下断网实测 0 报错、0 外网请求、进度导入导出恢复成功。
+- **主仓统一发布包**：运行 `npm run bundle`（需 Python 3），通过 `scripts/package.py` 生成 4 个 100% POSIX 正斜杠 `/`、零敏感信息泄露的发布 ZIP，并同步 `web/index.html`。
+- **可选独立安卓 APK**：跨学科务必更换 `AndroidManifest.xml` 与 `MainActivity.java` 的独立包名；使用可移植脚本 `android-app/build-apk.ps1`（支持 `-SdkRoot` 自动探测、`-CheckBuildOnly` 无签名验编译，正式签名显式提供 `-Keystore` 与 `SHIJIE_KEYSTORE_PASS` 环境变量），绝不将 `.keystore` 上传公开仓库。

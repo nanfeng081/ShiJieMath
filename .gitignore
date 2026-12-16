@@ -25,3 +25,13 @@ android-app/*.jks
 # Keep only the 5 open-source reused models + licenses inside research/reuse/
 research/*
 !research/reuse/
+
+/.local/
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+.env*
+/output/
+/my-materials/

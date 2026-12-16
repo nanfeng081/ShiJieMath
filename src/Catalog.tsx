@@ -1,3 +1,4 @@
+import {storage} from './storage'
 import {useState,useEffect} from 'react'
 import {ArrowRight,ChevronRight,Sprout,ChartNoAxesColumn,Mountain,BookOpenCheck} from 'lucide-react'
 import {courses} from './content'
@@ -34,7 +35,7 @@ export function currentPart(p:Progress){
 export function remember(id:string){
  const path=parts.some(x=>x[0]===id)?'/?unit=exp&part='+id:'/?unit='+id
  if(location.search!==path.slice(1))history.replaceState(null,'',path)
- try{localStorage.setItem('math-last',id)}catch{}
+ try{storage.setItem('math-last',id)}catch{}
 }
 export function Catalog({basic,exp,Mark}:{basic:Basic,exp:Progress,Mark:()=>React.JSX.Element}){
  const [filter,change]=useState(-1)
@@ -55,7 +56,7 @@ export function Catalog({basic,exp,Mark}:{basic:Basic,exp:Progress,Mark:()=>Reac
  if(!exp.entries.recall?.attempts?.length)status[7]=!exp.due?'待解锁':exp.due>Date.now()?'等待中':'已开放'
  parts.forEach(([id,title,tip,stage],i)=>list.push({id,title,tip,stage,status:status[i],detail:tip,url:'/?unit=exp&part='+id}))
  let last=''
- try{last=localStorage.getItem('math-last')||''}catch{}
+ try{last=storage.getItem('math-last')||''}catch{}
  const recent=list.find(x=>x.id===last)
  const start=recent||list.find(x=>x.status!=='已完成')||list[0]
  return <div className="catalog">

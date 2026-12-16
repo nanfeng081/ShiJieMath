@@ -11,7 +11,7 @@ try {
     p.on('console', (msg) => {
       if (msg.type() === 'error') console.log(msg.text().slice(0, 190))
     })
-    await p.goto('http://127.0.0.1:4173/')
+    await p.goto('http://127.0.0.1:4173/?unit=sets')
     await p.waitForSelector('.venn', { timeout: 4000 })
     await p.evaluate(() => document.fonts.ready)
     await p.screenshot({ path: 'docs/start' + width + '.png', fullPage: true })

@@ -1,12 +1,9 @@
 import sympy as s
-import json
-from pathlib import Path
+from public_scores import by_id, parents
 from fractions import Fraction as F
-data=json.loads(Path('docs/system/knowledge.json').read_text(encoding='utf-8'))
-by_id={v['id']:v for v in data['items']}
 for key,pts in {'2026-15.1':5,'2026-15.2':8,'2026-16.1':6,'2026-16.2':9,'2026-17.1':6,'2026-17.2i':3,'2026-17.2ii':6,'2026-18.1':3}.items():
  assert by_id[key]['points']==pts
-assert data['parents']['2024-15']['score']==13
+assert parents['2024-15']['score']==13
 pi,sin,cos,sqrt=s.pi,s.sin,s.cos,s.sqrt
 A,B,C=5*pi/12,pi/3,pi/4
 a,b,c=[4*sin(t) for t in (A,B,C)]

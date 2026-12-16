@@ -2,12 +2,15 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { knowledge, models, skills, sequence } from '../../src/advanced/data.ts'
-const root = 'F:/deepseek/资料'
+const root = process.argv[2]
+if (!root) throw Error('资料索引工具需要指定本地资料目录')
 const all = fs
   .readdirSync(root, { recursive: true, withFileTypes: true })
   .filter((f) => f.isFile())
   .sort((a, b) => a.name.localeCompare(b.name, 'en'))
-const photos = ['4f56976', '5892ec4', '76815d6', '7729081', '7a2c546', 'b3a3307', 'f270935', 'fbf44be']
+// Do not infer a question's source from directory ordering.
+const photos = process.argv[3] ? JSON.parse(fs.readFileSync(process.argv[3],'utf8')) : []
+if (!Array.isArray(photos) || new Set(photos).size!==photos.length) throw Error('需要按原题编号排列的照片文件名列表')
 const level = ['范围依据', '定义与公式', '教学建议', '考查方式', '分层参考', '诊断线索', '清单与说明']
 const use = {
   AH24: '一级题源。第 1–18 题按主考点索引，末题不训练。',
@@ -20,7 +23,7 @@ const use = {
   E21: '定向检索解析文字层第 4、9–10 页，未取题。',
   A1: '目录说明明确没有商业教辅正文。不能作题源。',
   S2: '仅编目，课程方案与数学学科标准分列。',
-  P02: '照片第 4 题为本课参考题。黑笔可见列式，未确认独立作答。',
+
 }
 function classify(f) {
   const n = f.name,
@@ -28,8 +31,8 @@ function classify(f) {
   if (n === '资料清单.md') return ['M1', 6]
   if (n === '说明.md') return ['M2', 6]
   if (n.endsWith('.jpg')) {
-    const i = photos.findIndex((s) => n.startsWith(s))
-    if (i < 0) throw Error(n)
+    const i = photos.indexOf(n)
+    if (i < 0) throw Error('缺少照片编号映射，请指定第三个参数为本机 JSON 文件')
     return ['P0' + (i + 1), 5]
   }
   if (n.startsWith('基础')) return ['A1', 4]
@@ -104,6 +107,7 @@ for (const id of primary) {
 }
 if (!examPlan.supplementary.length) throw Error('缺少第二题源')
 const dest = 'docs/advanced/'
+fs.mkdirSync(dest,{recursive:true})
 fs.writeFileSync(dest + 'resources.json', JSON.stringify({ root, files, knowledge, tasks, examPlan }, null, 2))
 const md = [
   '# 资料索引与知识依赖',
@@ -124,7 +128,7 @@ const md = [
   '',
   '## 资料范围',
   '',
-  '目录为 F:/deepseek/资料。共 ' +
+  '本地资料目录。共 ' +
     files.length +
     ' 个文件，含说明、文字衍生件和照片，不能相加当作独立题源数。仅对专题相关资料定向精读，其余留存指纹和位置。参见 [结构化索引](resources.json) 的路径、SHA-256 和题目映射。页码按 PDF 从 1 起算。',
   '',

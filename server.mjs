@@ -4,7 +4,7 @@ import { networkInterfaces } from 'node:os'
 import { extname } from 'node:path'
 import QRCode from 'qrcode'
 const port = 4173
-const local = Object.values(networkInterfaces())
+const local = process.env.SHIJIE_LOOPBACK ? [] : Object.values(networkInterfaces())
   .flat()
   .filter(
     (a) =>
@@ -13,7 +13,7 @@ const local = Object.values(networkInterfaces())
       /^(192\.168\.|172\.(1[6-9]|2\d|3[01])\.|10\.)/.test(a.address),
   )
   .map((a) => a.address)
-const urls = local.map((ip) => 'http://' + ip + ':' + port + '/')
+const urls = (process.env.SHIJIE_LOOPBACK ? ['127.0.0.1'] : local).map((ip) => 'http://' + ip + ':' + port + '/')
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript',

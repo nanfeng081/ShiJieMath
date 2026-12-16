@@ -6,10 +6,10 @@
 
 | 文件 / 目录 | 说明 |
 |---|---|
-| `delivery\拾阶数学.apk` | 最终可安装的安卓 APK（同步保留 `delivery\拾阶数学·2027安徽完整版.apk`） |
+| `delivery\拾阶数学.apk` | 最终可安装的安卓 APK |
 | `delivery\拾阶数学·2027安徽完整版.html` | 原始离线单文件 HTML（完全保留不动） |
 | `android-app\AndroidManifest.xml` | 应用名「拾阶数学」、包名 `com.shijie.mathsteps2027`、零敏感/零联网权限 |
-| `android-app\src\...\MainActivity.java` | 全屏无地址栏 WebView、本地学习记录持久化、硬件加速、返回键防误退逻辑 |
+| `android-app\src\...\MainActivity.java` | 全屏无地址栏 WebView、本地学习记录持久化、硬件加速、系统文档选择器导入导出 JSON 进度、返回键优先收起全屏与防误退逻辑 |
 | `android-app\res\mipmap-*\ic_launcher.png` | 应用桌面图标（Q 版大肥鱼高清大头照，全五档分辨率） |
 | `android-app\shijie.keystore` | **应用签名密钥（务必妥善备份，不要丢失！）** |
 | `android-app\build-apk.ps1` | 一键重新打包、签名与校验脚本 |
@@ -18,28 +18,32 @@
 
 ## 二、后续替换 HTML 并重新生成 APK（仅需 1 条命令）
 
-以后只要教学内容有更新（比如重新跑 `node offline.mjs --first` 生成了新版 HTML），在 PowerShell 里执行：
+以后只要教学内容有更新（比如重新跑 `node offline.mjs --first` 生成了新版 HTML），先设置环境变量 `$env:SHIJIE_KEYSTORE_PASS`，再在 PowerShell 里执行：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File 'F:\AI\Gemini\MathSteps\android-app\build-apk.ps1'
+# 1. 仅验证无签名编译与资源打包（不需要密钥口令，不产出交付 APK）
+powershell -NoProfile -ExecutionPolicy Bypass -File ./android-app/build-apk.ps1 -CheckBuildOnly
+
+# 2. 正式签名打包（需本地已有 shijie.keystore 并提前设置 SHIJIE_KEYSTORE_PASS 环境变量）
+powershell -NoProfile -ExecutionPolicy Bypass -File ./android-app/build-apk.ps1
 ```
 
-如果想指定打包另一份 HTML 文件，只需传入 `-HtmlPath`：
+脚本支持通过 `-SdkRoot`、项目内 `android-sdk/`、`ANDROID_HOME`、`ANDROID_SDK_ROOT` 或 `LocalAppData\Android\Sdk` 自动探测 Android SDK（需完整 `build-tools` 与平台 API 34+）。如果想指定打包另一份 HTML 文件或自定义密钥路径，可传入 `-HtmlPath`、`-OutApk`、`-Keystore`、`-KeyAlias`：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File 'F:\AI\Gemini\MathSteps\android-app\build-apk.ps1' -HtmlPath 'F:\AI\Gemini\MathSteps\delivery\你的新版文件.html'
+powershell -NoProfile -ExecutionPolicy Bypass -File ./android-app/build-apk.ps1 -HtmlPath './delivery/拾阶数学·2027安徽完整版.html'
 ```
 
-> **覆盖安装升级提示**：若未来需要覆盖升级妹妹手机上的旧版而不丢失学习记录，只需两步：
-> 1. **继续使用同一个 `shijie.keystore` 签名文件**（脚本已自动复用）；
-> 2. 在 `android-app\AndroidManifest.xml` 里把 `android:versionCode` 数值加 1（如 `202701` → `202702`）、`android:versionName` 改成新版本号，再运行上面的打包命令即可。
+> **覆盖安装升级提示**：若未来需要覆盖升级手机上的旧版而不丢失学习记录，只需两步：
+> 1. **继续使用同一个 `shijie.keystore` 签名文件**（脚本不自动换签，缺少密钥或口令将中止打包）；
+> 2. 在 `android-app\AndroidManifest.xml` 里把 `android:versionCode` 数值加 1（如 `202702` → `202703`）、`android:versionName` 改成新版本号（如 `2027.3.0`），再运行上面的打包命令即可。
 
 ---
 
 ## 三、应用签名文件安全说明
 
 - 本地签名文件默认保存在 `android-app/shijie.keystore`（已在 `.gitignore` 中排除，**不会上传到 GitHub**）。
-- 如需覆盖升级已安装版本而不丢失学习记录，请务必妥善备份本地的 `shijie.keystore`；运行 `build-apk.ps1` 时可通过参数 `-KeystorePass` 或环境变量 `SHIJIE_KEYSTORE_PASS` 传入你自己的签名口令。
+- 如需覆盖升级已安装版本而不丢失学习记录，请务必妥善备份本地的 `shijie.keystore`；运行脚本前设置 SHIJIE_KEYSTORE_PASS 环境变量。缺少密钥或口令将中止发布。
 
 ---
 

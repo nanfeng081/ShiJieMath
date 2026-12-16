@@ -36,7 +36,7 @@ try {
   await p.goto(root + 'phone')
   const urls = await p
     .locator('section a')
-    .evaluateAll((links) => links.map((l) => l.href + '?unit=exp'))
+    .evaluateAll((links) => links.map((l) => l.href + '?unit=exp&part=diag'))
   const blocks = []
   for (const url of urls) {
     const res = await p.goto(url)

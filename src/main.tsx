@@ -1,3 +1,4 @@
+import {database} from './storage'
 import { useEffect, useState, useRef, lazy, Suspense } from 'react'
 import {Catalog,remember} from './Catalog'
 import {empty} from './advanced/Record'
@@ -29,7 +30,7 @@ import './style.css'
 const Graph = lazy(() => import('./Graph'))
 type Progress = { course: string; steps: Record<string, string>; work: Record<string, State> }
 const fresh: Progress = { course: courses[0].id, steps: {}, work: {} }
-const db = openDB('shijie-math', 1, {
+const db = openDB(database, 1, {
   upgrade(d) {
     d.createObjectStore('progress')
   },

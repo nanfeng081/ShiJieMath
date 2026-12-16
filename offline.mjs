@@ -45,10 +45,15 @@ const js=files.find(x=>x.type==='chunk').code.replace(/<\/script/gi,'<\\/script'
 const css=files.find(x=>x.fileName.endsWith('.css')).source
 if(files.filter(x=>x.type==='chunk').length!==1||css.includes('url(/assets'))throw Error('not inline')
 const html=fs.readFileSync('index.html','utf8')
+.replace('<head>', '<head><meta name="version" content="'+JSON.parse(fs.readFileSync('package.json','utf8')).version+'">')
 .replace('</head>',()=>'<style>'+css+'</style></head>')
 .replace('<div id="root"></div>','<div hidden id="notice" style="padding:10px;background:#fff0c4">当前浏览器只能临时保存进度，关闭文件后将丢失。</div><div id="root">正在打开离线课程… 若一直停在这里，请下载文件并用系统浏览器打开。</div>')
-.replace('</body>',()=>'<template>'+(fs.existsSync('dist/THIRD_PARTY.txt')?fs.readFileSync('dist/THIRD_PARTY.txt','utf8'):fs.readFileSync('THIRD_PARTY_NOTICES.md','utf8')).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template></body>')
-.replace(/<script.*<\/script>/,()=>'<script>'+js+'\n//# sourceURL=file:///shijie-offline.js\n</script>')
+.replace('</body>',()=>'<template>'+(fs.existsSync('public/THIRD_PARTY.txt')?fs.readFileSync('public/THIRD_PARTY.txt','utf8'):fs.readFileSync('THIRD_PARTY_NOTICES.md','utf8')).replaceAll('&','&amp;').replaceAll('<','&lt;')+'</template></body>')
+.replace(/<script.*<\/script>/,()=>'<script>'+js+'\n//# sourceURL=shijie-offline.js\n</script>')
 fs.mkdirSync('delivery',{recursive:true})
 fs.writeFileSync(output,html)
+if(first){
+ fs.mkdirSync('web',{recursive:true})
+ fs.copyFileSync(output,'web/index.html')
+}
 console.log(output,fs.statSync(output).size)

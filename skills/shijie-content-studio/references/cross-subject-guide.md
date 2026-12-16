@@ -1,8 +1,10 @@
-# 拾阶数学跨学科二次开发指南（零基础 AI 辅助版）
+# 拾阶跨学科二次开发指南（v2027.3.0 · 零基础 AI 辅助版）
 
-> 本文基于 **拾阶数学（ShiJieMath）** 实际开源源码与完整工程链路梳理，专门面向**没有编程基础、希望借助 AI（如 Claude / Codex / Gemini / DeepSeek 等）将本项目改造成物理、化学、历史、政治、地理等其他学科离线学习软件**的用户编写。
+> 本文基于 **拾阶数学（ShiJieMath v2027.3.0）** 实际开源源码与完整工程链路编写，面向希望借助 AI（Codex / Antigravity / Claude Code / Gemini / DeepSeek 等）将本项目改造成**物理、化学、历史、政治、地理等任意学科**离线学习软件的创作者。
 >
-> **核心原则**：先理解架构与“坑点”，再先跑通 **1 个最小知识点**，验证无误后再按模块批量扩充，切忌一上来让 AI 大规模重写整个项目。
+> **核心原则**：先确认前置环境（**Node.js >= 26.13.0**）与本学科特点，先跑通 **1 个最小知识点**（可先直接打开参考成品 [物理《牛顿第二定律》](../examples/physics-newton2/demo-physics-newton2.html) 与 [历史《商鞅变法》](../examples/history-shangyang/demo-history-shangyang.html)），验证无误后再按模块每批 3～5 节扩充，切忌让 AI 一次性重写整套工程。
+>
+> **提示**：下文第一章总结的 5+1 处历史跨学科坑点修复，以及自测题独立图形、移动端全屏缩放、学科作用域进度隔离与 JSON 备份、可选来源标注、助教配置化，**均已直接内置在 v2027.3.0 主仓与 Creator Kit 中**，开箱即用。
 
 ---
 
@@ -91,7 +93,20 @@
 每一节小课都是 `foundations` 对象里的一个键值对，键名（如 `shangyang`）就是这节课的**全局唯一 ID**：
 
 ```ts
-type Lesson = {
+// src/Visual.tsx
+export type Source = { title?: string; chapter?: string; page?: string | number; question?: string | number }
+export type References = { source?: Source; questionSource?: Source; solutionSource?: Source }
+export type FigureSpec =
+  | { kind: 'image'; src: string; alt: string }          // 本地内嵌 data:image（含 SVG）
+  | { kind: 'component'; render: ComponentType }         // 自定义 React 组件（SVG 或动态互动）
+  | { kind: 'model'; id: Model }                         // 本地沙盒 iframe（src/Live.tsx）
+  | { kind: 'fraction'; parts: number }                  // 参数化分数条
+  | { kind: 'groups'; total: number; group: number; subset: number; label: string; subsetLabel: string }
+export type QuestionFigures = { stem?: FigureSpec; helper?: FigureSpec; solution?: FigureSpec }
+
+// src/foundations.ts
+type Lesson = References & {
+  figures?: QuestionFigures // 自测独立图形（stem 题干图 / helper 按需展开辅助图 / solution 作答后解析图）
   stage: 0 | 1 | 2 | 3 | 4 // 所属学习阶段索引（对应 bands 数组 0~4）
   name: string             // 课程标题（首页卡片与详情页大标题）
   aim: string              // 一句话学习目标（首页副标题与搜索摘要）
@@ -112,7 +127,7 @@ type Lesson = {
 
   // --- 第 4 步：自测 ---
   test: string             // 独立小测题干（建议换一道同类情境题）
-  options: string[]        // 选项数组（打补丁后支持 2~4 个任意数量选项）
+  options: string[]        // 选项数组（动态支持 2~4 个选项）
   correct: number          // 正确选项下标（从 0 开始，0=第1项，1=第2项...）
   feedback: string[]       // 与 options 一一对应的逐项解析反馈（长度必须等于 options！）
 
@@ -121,6 +136,11 @@ type Lesson = {
   next: string             // 推荐下一节 ID（无下一节填空字符串 ''）
 }
 ```
+
+此外，v2027.3.0 还将以下 3 项跨学科高频配置独立成了单一配置文件，改学科无需到处翻代码：
+- **学科存储隔离与备份（`src/storage.ts` + `src/backup.ts` + `src/BackupPanel.tsx`）**：只需把 `src/storage.ts` 的 `export const scope = { subject: 'math', course: 'anhui-2027' }` 改为你的学科与课程标识（例如 `{ subject: 'physics', course: 'newton2-demo' }`），全站 `localStorage` 前缀（`shijie/<subject>/<course>/`）、IndexedDB 库名以及目录底部「备份与恢复学习进度」JSON（格式 `shijie-progress`、`version: 1`，上限 4 MiB）会自动隔离并拒绝跨学科导入；原版 `math / anhui-2027` 保持 100% 向下兼容。
+- **换数复习题第 4 项参数联动（`src/recallData.ts` + `src/Recall.tsx`）**：元组为 `[ask, answer, why, meta?]`，可选第 4 项可传入 `{ source?, questionSource?, solutionSource?, figures? }`，将当轮参数直接传给当轮 `figures`，未配置时不继承普通自测图。`Recall` 以 `id + round` 隔离每轮输入与解析状态。
+- **助教角色集中配置（`src/mascotConfig.ts`）**：集中管理 `personas`、`byLesson`、`byStage`、`stageHints` 及 4 套表情（`idle` / `think` / `happy` / `sad`），`byLesson[id]` 优先于 `byStage[stage]`。
 
 ### 3. 页面加载与路由机制
 1. **单文件打包劫持（`offline.mjs`）**：
@@ -132,17 +152,18 @@ type Lesson = {
    - `aliases` & `hotKeys`（`src/Trial.tsx` 第 23–61 行）：首页搜索框的同义词索引和快捷推荐词芯片。
    - **渲染分发（`src/Trial.tsx` 第 192 行）**：点击某条目 `active` 后，按顺序判断：
      `foundations[active]`（走 `<Foundation>`） → `active === 'normal'` → `units[active]`（走 `<Focus>`） → `mods[active]`（走 `<Live>`）。
-3. **本地进度存储键名（跨学科防串课必改）**：
-   - 课程四步进度与复习时间：`localStorage['base-v1-' + id]`（`src/Foundation.tsx` 第 21、40 行）
-   - 当前所选阶段与上次阅读：`localStorage['trial-stage']`、`localStorage['foundation-last']`、`localStorage['lesson-path-' + at]`（`src/Trial.tsx` 第 159、163、168 行）
-   - IndexedDB 数据库名：`openDB('shijie-math', 1, ...)`（`src/main.tsx` 第 32 行）
-   - *建议*：改造成新学科时，把上述键名前缀统一替换（例如 `shijie-history`、`hist-v1-`），避免在同一浏览器打开不同学科 HTML 时读取到彼此的旧阶段缓存。
+3. **本地进度存储隔离与备份机制（v2027.3.0 统一由 `src/storage.ts` 托管）**：
+   - 不必再手动去 5 个文件里查找替换 `localStorage` 与 `openDB` 字符串！只需修改 `src/storage.ts` 第 2 行：
+     ```ts
+     export const scope = { subject: 'history', course: 'shangyang-demo' }
+     ```
+   - 原版 `math / anhui-2027` 保留旧 `localStorage` 键名与 `shijie-math` IndexedDB 库；任意其他 `subject / course` 会自动使用 `shijie/<subject>/<course>/` 隔离前缀与独立 IndexedDB 数据库，并由目录底部的 `<BackupPanel/>` 自动提供纯本地 JSON 导出、校验、确认覆盖与跨学科拦截（零联网，Android 走系统文档选择器无新增权限）。
 
 ---
 
-## 四、数学专用硬编码清单与“5 处最小解耦补丁”
+## 四、已内置的“5 处最小解耦补丁”与跨学科改皮清单
 
-如果要改造成任意非数学学科（特别是文科），**不需要大重构**，只需按顺序打上以下 **5 处最小补丁**（共改动不到 40 行代码），就能彻底消除白屏、崩溃和串图问题：
+> **好消息**：以下 5 处补丁已全部合并进 **v2027.3.0 主仓与 Creator Kit**，无需重复手工打补丁（若你基于更早版本二次开发，可照此核对）。
 
 ### 补丁 1：修复 `offline.mjs` 的 `</body>` 替换顺序（必改！否则开源版直接白屏）
 打开 `offline.mjs` 第 47–51 行，把 `.replace('</body>', ...)` 挪到 `.replace(/<script.*<\/script>/, ...)` **之前**：
@@ -195,11 +216,57 @@ export function Text({ text }: { text?: string }) {
 在 `src/BasicVisual.tsx` 最底部（第 527 行之前），只有明确属于椭圆相关 ID（`axes`、`focus26`、`point24`、`corner25`）时才渲染椭圆图，其余未定制互动图的 ID 统一 `return null`（或返回一张轻量文字要点卡），这样纯文科新课即使暂时没画 SVG 图，也不会突然跳出数学椭圆。
 
 ### 其他需要留意的数学专属文案位置（改皮时一并替换）
+- `src/storage.ts`：修改 `scope.subject` 与 `scope.course`（最优先，彻底隔离本地进度与 JSON 备份）；
+- `src/mascotConfig.ts`：集中修改 `personas`、`byLesson`、`byStage`、`stageHints`（无需动 `Mascot.tsx` 或业务页面）；
 - `index.html`：`<title>` 页面标题；
-- `src/Trial.tsx`：品牌名（`拾阶数学`）、年份地区标签（`安徽 · 2027`）、搜索框占位词（第 196、202 行）、阶段引导语（第 206–207 行）、`pick` 默认起点（第 170 行）、顶部 `at` 越界保护 `Math.min(Math.max(0, Number(localStorage.getItem('trial-stage')) || 0), groups.length - 1)`；
-- `src/Focus.tsx` 第 83 行：`bands` 阶段标签数组（例如 100 分制可改为 `['0～40','40～60','60～75','75～85','85～100']` 或改为能力阶段 `['基础梳理','审题拆解','核心原理','材料大题','综合迁移']`）；
-- `src/Foundation.tsx` 第 16 行：四步按钮名称 `['理解','原理','真题','自测']`（文科可保持，也可改为 `['情境','逻辑','材料','自测']`）；
-- `src/Mascot.tsx`：四位助教头像与角色映射（默认按 `stage` 自动分配，新 ID 不写进 `byLesson` 也能正常显示对应阶段助教，不会报错）。
+- `src/Trial.tsx`：品牌名（`拾阶数学`）、年份地区标签、搜索框占位词、`groups` / `paths` / `aliases` / `hotKeys` / `pick` 默认起点；
+- `src/Focus.tsx`：`bands` 阶段标签数组（例如 100 分制或能力阶段）；
+- `src/Foundation.tsx`：四步按钮名称 `['理解','原理','真题','自测']`（文科可保持，也可改为 `['情境','逻辑','材料','自测']`）。
+
+---
+
+## 四点五、跨学科创作方法论（6 项核心准则，保留路线 A 自由度）
+
+路线 A 刻意**不把创作者锁死在某几种预设图表或单一模板里**：你可以自由使用本地内嵌图、自定义 SVG、React 动态组件或经协议审核的开源仿真。为了让跨学科作品真正“像一本好教材”而不是生硬套壳，建议严格落实以下 6 条方法论：
+
+### 1. 什么情况下需要给自测题增加图形？（及防泄密、防参数错配）
+- **按教学价值决定，不为凑数画图**：当图形能直观呈现情景条件（如物理滑块受力、统计列联表范围、几何空间位置、文科古文断句/主体关系），或能在作答后一图点破错因时，再配置 `figures`；文字本身已经极清晰的概念辨析题不必硬塞多余的 `stem` 装饰图。
+- **三槽位严格分权、防提前泄密**：
+  - `figures.stem`（题干后默认展示）：只画**题设情景**，严禁标出待求量或答案结论；
+  - `figures.helper`（学生主动点击「展开辅助图」）：只给**审题抓手、范围圈定或概念对照提示**，严禁提前泄密正确选项；
+  - `figures.solution`（仅在学生首次有效作答后才挂载）：放心展示完整解析步骤、数值推演与错因对比。
+- **绝不直接复用参数不一致的讲解图**：主仓 `QuestionArt` 默认在未配置 `figures` 时**不会回退**到讲解图或真题图，防止把“讲解用 200 人、自测用 30 人”的错位图误贴给学生。换数复习题若需配图，必须用 `src/recallData.ts` 第 4 项传入**当轮精确参数**（参考 [physics-newton2/source-edits.md](../examples/physics-newton2/source-edits.md)）。
+
+### 2. 如何选择符合学科特点的交互方式？
+先问一句：“学生学这一节时，大脑最容易在哪一步转不过弯？”然后把**那一步**做成互动，而不是统一套滑块：
+- **数学 / 物理 / 化学（定量与规律类）**：参数滑块 + 矢量/曲线/平衡条实时联动 + 临界状态一键按钮（如物理《牛顿第二定律》的「撤去 F₁ 瞬间」）。
+- **历史（时空与演变类）**：可点击时间轴、背景→措施→影响三层因果卡、古今/中外制度对比卡（参考 [history-shangyang/](../examples/history-shangyang/)）。
+- **政治（主体与逻辑类）**：行为主体切换卡（党/政府/市场/公民）、原理—方法论对应树、材料关键词与术语连线。
+- **地理（过程与空间类）**：季节/地形/洋流状态切换 SVG、区位要素权重对比、剖面或气压带移动示意。
+- **语文 / 英语（文本与语境类）**：段落结构高亮、修辞/论证手法拆解、长难句成分标注。
+
+### 3. 如何复用现有开源项目，避免重复造轮子？
+- 遇到 3D 立体几何、复杂物理力学/电磁仿真、化学分子模型等高成本可视化时，先去 GitHub / GitCode 检索 **MIT / Apache 2.0 / BSD** 开源项目；
+- 复用前检查 3 件事：① 协议允许开源二次分发；② 移除外部 CDN 依赖确保纯离线可跑；③ 在 `THIRD_PARTY_NOTICES.md` 与页面开源许可折叠区保留原项目地址、提交哈希与完整协议文本（参考 `src/Live.tsx` 对 `gaoshu` 与 `math-viz-demos` 的处理）。
+
+### 4. 如何适配移动端竖屏图形？
+- **统一响应式尺寸**：SVG 使用 `viewBox="0 0 320 <高度>"`（高度建议 `108～210`），文字字号保持 `10.5～13px` 避免 320px/390px 窄屏重叠或裁切；
+- **善用页内全屏 `<Enlarge>`**：`Foundation`、`ExamWalkthrough` 与 `QuestionArt` 已接入 `<Enlarge>`，支持点击「全屏查看 / 退出全屏」（桌面支持 `Esc`，安卓返回键优先收起全屏），且保持原组件挂载不丢失滑块状态与答题进度；
+- **触屏防滚动冲突**：页面常规态下，滑块与横向操作遵循 `touch-action: pan-y`（不劫持手指上下滑页）；全屏模式下才开启自由拖动/旋转（`touch-action: none`）；
+- **控制行内公式长度**：行内 `$...$` 尽量简短，超长式子拆行或改独立块，并在 320px / 390px / 1366px 三个宽度实测 0 横向溢出。
+
+### 5. 如何校验教学内容与交互图形的一致性？
+“代码能编译、页面不报错”远远不够，必须建立**内容—图形—答案三方一致校验**：
+- **数理化**：每次改动数字或变式后，核对题干数值、互动图初始/读数、自测 `figures` 标注、换数第 4 项参数与解析结论完全一致，并用 Python + SymPy 自动验算（参考 `scripts/verify-math.py` 与 `npm run test:public`）；
+- **史政地**：逐条对照原始教材/考纲/史料核对年代、人物、专有名词、史料原文、时间轴节点文字与选择题 4 项错因反馈，严禁 AI 编造题号或史实；
+- **浏览器实测**：用 `smoke-test.mjs` 或 Playwright 逐一点击切换按钮、展开 `helper`、提交答案检查 `solution` 挂载、全屏放大关闭检查状态保留、测试 JSON 导出/清空/恢复。
+
+### 6. 如何防止 AI 强行套用不适合当前学科的数学模板？
+AI 读完数学主仓后，往往会有惯性去画坐标轴、写换数公式或加 3 选 1。开干前在提示词里立好 4 条硬约束即可根治：
+1. 明确声明**学科类型**与**禁止图形清单**（如“历史课禁止使用坐标系、函数曲线、椭圆、滑块数值计算”）；
+2. 文科选择题明确指定 **4 选 1（A/B/C/D）**，每项写清文科错因（时空错位、偷换主体、以偏概全、因果倒置）；
+3. 明确告知 AI：**无合理数值记忆点时，`src/recallData.ts` 保持留空**，由 `hasRecall(id)` 自动跳过，绝不为凑数把文科改成算术填空；
+4. 首次只给 AI 喂 **1 节 500～1500 字资料**并要求先对照 `examples/history-shangyang/` 或 `examples/physics-newton2/` 跑通单节验货，确认画风与交互契合学科后再批量扩充。
 
 ---
 
@@ -240,36 +307,30 @@ export function Text({ text }: { text?: string }) {
 2. 本次只走 `src/foundations.ts` + `src/Foundation.tsx` + `src/Trial.tsx` 这条主线，不要去改旧的 `units.ts` 或 `content.ts`。
 3. 所有中文文本里如果出现美元符号 $（非数学公式），必须避免单个 $ 破坏 KaTeX 解析。
 
-【第一步：先打跨学科最小解耦补丁（若尚未修复）】
-1. 检查 `offline.mjs`：确保 `.replace('</body>', ...)` 放在 `.replace(/<script.*<\/script>/, ...)` 之前，避免第三方 HTML 字符串里的 `</body>` 被误替换导致语法错误白屏。
-2. 检查 `src/ui.tsx` 的 `Text`：对 `text` 做空值保护；若 `text.split('$').length % 2 === 0` 则按纯文本返回。
-3. 检查 `src/Foundation.tsx`：将自测选项索引从写死的 `[0,1,2]` 改为动态 `f.options.map((_, i) => i)`；仅在 `hasRecall(id)` 为真时挂载 `<Recall>`；`f.next` 为空或找不到标题时不渲染跳转按钮。
-4. 检查 `src/Recall.tsx` 与 `src/recallData.ts`：新增 `hasRecall(id)`，当 `recall(id, round)` 返回 `undefined` 时安全提示而不是解构崩溃。
-5. 检查 `src/BasicVisual.tsx`：不要让未匹配的新 ID 落入底部的默认数学椭圆图。
+【第一步：确认环境与学科隔离（v2027.3 已内置 5 处解耦补丁）】
+1. 运行 `node scripts/check-env.mjs`，确认 Node.js >= 26.13.0 与依赖就绪。
+2. 修改 `src/storage.ts` 中的 `scope = { subject: '<学科英文>', course: '<课程英文>' }`，隔离本地进度与 JSON 备份。
 
 【第二步：依据下方资料生成 1 节新课】
 - 目标学科：【填写：如高中历史 / 高中物理 / 高中地理】
-- 新课唯一英文 ID：【填写：如 shangyang】
+- 新课唯一英文 ID：【填写：如 shangyang / newton2】
 - 原始教学资料如下：
 <<<
 【在这里粘贴 500~1500 字的教材要点、1 道典型真题或材料题及参考答案】
 >>>
 
 请完成以下修改：
-1. 在 `src/foundations.ts` 新增该 ID 的完整 `Lesson` 对象（包含 stage/name/aim/book/exam/intro/why/rule/ask/hints/result/test/options/correct/feedback/back/next；options 与 feedback 长度完全一致，文科用 4 个选项）。
-2. 在 `src/Trial.tsx` 的 `groups[0]` 顶部新增分类并注册该 ID，同时同步加入 `aliases`、`hotKeys`，并将 stage 0 的默认 `pick` 指向该 ID，确保首页第一屏直接可见且可搜索。
-3. 在 `src/BasicVisual.tsx` 为该 ID 编写一个手机竖屏友好的可点击 SVG 互动图示（例如 3 个阶段按钮切换，展示核心因果链或对比结构）。
-4. 在 `src/ExamWalkthrough.tsx` 的 `examCards` 为该 ID 补充完整原题卡、关键词标签与分步图解。
-5. （可选）如果该知识点有明确的数值或年份记忆点，可在 `src/recallData.ts` 加 1 条复习题；如果没有，确保不会崩溃即可。
+1. 在 `src/foundations.ts` 新增该 ID 的完整 `Lesson` 对象（含可选 `source/questionSource/solutionSource` 来源标注；按需配置自测 `figures.stem/helper/solution`，注意 `stem/helper` 绝不提前泄密答案，且不复用参数不一致的讲解图；options 与 feedback 长度一致，文科用 4 选项）。
+2. 在 `src/Trial.tsx` 的 `groups[0]` 顶部新增分类并注册该 ID，同步加入 `aliases`、`hotKeys` 与默认 `pick`，保留目录底部 `<BackupPanel/>`。
+3. 在 `src/BasicVisual.tsx` 为该 ID 编写贴合学科特点的手机竖屏 SVG 互动图示（文科用时间轴/因果链/对比卡，严禁套用数学坐标系或椭圆；`Foundation` 已自动用 `<Enlarge>` 包裹支持全屏缩放）。
+4. 在 `src/ExamWalkthrough.tsx` 为该 ID 补充完整原题卡、关键词标签与分步图解。
+5. （可选）理科可在 `src/recallData.ts` 写 5 组换数题并用第 4 项传入当轮 `figures` 与来源（用 SymPy 验算）；文科若无合理数值点则保持留空，由 `hasRecall` 安全跳过。
+6. （可选）在 `src/mascotConfig.ts` 调整本学科的助教名称、`hintLead` 与 `stageHints`。
 
 【第三步：构建与验收（必须实际执行）】
-1. 运行 `npx tsc --noEmit`（或 `.\node_modules\.bin\tsc.cmd --noEmit`）确认 0 类型错误。
-2. 运行 `node offline.mjs --first` 生成离线单文件 HTML。
-3. 用真实浏览器（或 Playwright 无头浏览器）以 `file://` 方式打开生成的 HTML，验证：
-   - 控制台 0 报错（无 pageerror / console.error）；
-   - 首页目录可见该新课，搜索框能搜到；
-   - 点进后“理解→原理→真题→自测”四步全部正常渲染；
-   - 互动图按钮可切换、原题讲解可展开、自测 4 个选项全部显示且答对/答错反馈正常不崩溃。
+1. 运行 `node scripts/validate-lessons.mjs` 与 `npx tsc --noEmit` 确认 0 错误。
+2. 逐项核对教学文字、公式/史实与交互图形 100% 一致。
+3. 运行 `node scripts/build-offline.mjs`（或 `node offline.mjs --first`）生成离线单文件 HTML，并用 `smoke-test.mjs` / Playwright 在 390×844 与 1366×844 下断网验证：0 报错、0 外网请求、四步/互动图/全屏缩放/自测反馈与 JSON 进度导入导出正常。
 完成后向我汇报修改文件清单与验收结果。
 ```
 
@@ -284,7 +345,8 @@ export function Text({ text }: { text?: string }) {
 1. 品牌与阶段改造：
    - 修改 `index.html` 标题、`src/Trial.tsx` 品牌名/副标题/搜索提示词/阶段引导语。
    - 按本学科特点定义 `src/Focus.tsx` 的 `bands`（如 5 段或 3~4 段），并同步更新 `src/Trial.tsx` 的 `groups`、`paths`、`pick` 默认起点、`hotKeys`、`aliases` 以及阶段数组边界保护（防止 localStorage 残留旧阶段越界）。
-   - 将 `localStorage` 键名前缀（`base-v1-`、`trial-stage`、`foundation-last`、`lesson-path-`）及 `src/main.tsx` 的 IndexedDB 名称改为本学科专属前缀，防止与原版拾阶数学串档。
+   - 修改 `src/storage.ts` 中的 `scope.subject` 与 `scope.course` 为本学科专属标识，自动隔离 `localStorage`、IndexedDB 与 `<BackupPanel/>` JSON 备份，防止与原版拾阶数学及其他学科串档。
+   - 按需在 `src/mascotConfig.ts` 集中调整本学科助教角色、引导语与阶段提示。
 2. 内容录入规则：
    - 每批只新增我当前提供的 3～5 个知识点到 `src/foundations.ts`，全部使用唯一英文 ID 并立刻注册到 `Trial.tsx` 的 `groups`。
    - 语言面向自学高中生：每段 2～4 句大白话，不照搬大段教材原文；所有历史/政治/地理史料、术语、年份与真题结论严格忠于我提供的资料，禁止虚构真题题号或史实。
@@ -296,26 +358,18 @@ export function Text({ text }: { text?: string }) {
 
 ---
 
-## 七、文科最小规模实测报告（历史《商鞅变法》验证记录）
+## 七、完整跨学科复刻示例（物理 + 历史，含离线 HTML 成品）
 
-为验证本指南中的所有分析与补丁真实有效，我们在**独立系统临时目录**中复制项目源码（全程未修改原项目任何代码、未触碰稳定版与公开仓库），实际模拟了一名零基础用户改造高中历史知识点的全过程：
+在 v2027.3.0 中，我们已在 `examples/` 目录内提供**两套完整跑通的理科与文科复刻参考案例**（均基于新版工程实际构建并通过 390×844 与 1366×844 断网实测）：
 
-1. **输入资料**：编写 1 份约 450 字的精简历史资料（《中外历史纲要（上）》第 2 课：**商鞅变法**，含前 356 年背景、经济/军事/政治核心措施、历史影响与局限，以及《史记·商君列传》典型材料题）。
-2. **首次实测意外抓到的头号暗坑**：
-   - 第一次在干净副本（无 `dist/` 目录）直接跑 `node offline.mjs --first` 后，构建虽然返回退出码 0，但用真实无头 Edge 打开生成的单文件 HTML 时，**页面直接卡死在“正在打开离线课程…”**，控制台报 `SyntaxError: Unexpected identifier 'https'`！
-   - 顺藤摸瓜定位到 `offline.mjs` 第 50–51 行的 `</body>` 替换顺序缺陷（详见第一章第 1 条与第四章补丁 1）。调整两行顺序后重新打包，语法错误瞬间消失。
-3. **打上 5 处最小解耦补丁并录入 `shangyang` 后复测结果**：
-   - **TypeScript 静态检查**（`tsc --noEmit`）：通过（0 错误）
-   - **单文件离线构建**（`node offline.mjs --first`）：成功产出约 5.53 MB 独立 HTML
-   - **真实浏览器（390×844 手机竖屏，`file://` 离线打开）自动化验收**：
-     - ✅ 首页目录成功显示分组「中国古代史 · 变法验证」与条目「商鞅变法 · 秦国为何能由弱转强」
-     - ✅ 首页关键词搜索输入 `商鞅变法` 精准命中并可跳转
-     - ✅ **第 1 步（理解）**：助教引导语 + 专属可点击历史因果 SVG 图正常显示，点击 `② 核心措施` 成功切换内容
-     - ✅ **第 2 步（原理）**：三大因果链与规律框正常渲染
-     - ✅ **第 3 步（真题）**：材料题干、逐步提示与可展开的 `ExamWalkthrough` 史料拆解图正常显示
-     - ✅ **第 4 步（自测）**：**4 个选项完整渲染**，选对后显示助教开心反馈，展开复习区输入 `356` 核对通过，无崩溃
-     - ✅ 全程控制台 **`0 pageerror`、`0 console.error`**
-4. **测试收尾**：验收完毕后已彻底清理临时目录，原项目仓库与稳定成品保持原样。
+1. **理科标杆：[物理 · 牛顿第二定律](../examples/physics-newton2/)**
+   - 包含精炼输入资料 `source-material.md`、结构化样本 `lesson-sample.json`、完整源码修改示范 `source-edits.md` 与可直接断网双击打开的 [demo-physics-newton2.html](../examples/physics-newton2/demo-physics-newton2.html)；
+   - 完整示范：滑块受力与撤力瞬间互动实验、自测 `figures.stem / helper / solution` 防泄密三槽位、`recallData.ts` 第 4 项 5 轮参数联动图、`<Enlarge>` 全屏缩放、`<Citation>` 来源标注、`mascotConfig.ts` 助教配置与 `physics / newton2-demo` 作用域进度隔离。
+2. **文科标杆：[历史 · 商鞅变法](../examples/history-shangyang/)**
+   - 包含精炼输入资料 `source-material.md`、结构化样本 `lesson-sample.json`、完整文科源码修改示范 `source-edits.md` 与可直接断网双击打开的 [demo-history-shangyang.html](../examples/history-shangyang/demo-history-shangyang.html)；
+   - 完整示范：时间轴/因果链/分封与县制对比交互（不套任何数学坐标/滑块）、4 选 1 辨析与 `figures.helper / solution`、安全跳过数学换数复习（`hasRecall === false`）、`<Enlarge>` 全屏阅读、`<Citation>` 来源标注与 `history / shangyang-demo` 作用域进度隔离。
+
+> 历史早期首轮摸底实测（含首次抓到开源克隆 `offline.mjs` `</body>` 替换顺序白屏缺陷并完成 5 处解耦验证）已全部沉淀并合入当前主仓，详见 [compatibility-patches.md](./compatibility-patches.md)。
 
 ---
 
@@ -326,7 +380,7 @@ export function Text({ text }: { text?: string }) {
 2. **Q：我只是想先做一个学科的网页给同学用，一定要打包成 APK 吗？**
    - 不一定。运行 `node offline.mjs --first` 生成的单个 `.html` 文件本身就能直接离线用，也可以直接传到 GitHub Pages 生成在线链接。等全部知识点都验收稳定后，再按 `android-app/APK更新与打包说明.md` 一步封成 APK 最省事。
 3. **Q：为什么我改完新课重新打开 HTML，页面还是停留在以前那个数学页面或报错？**
-   - 很可能是浏览器 `localStorage` 缓存了旧版的 `trial-stage` 或 `foundation-last`。按 `F12 → Application → Local Storage` 清空一次，或按本文第三章第 3 节给新学科更换专属的 `localStorage` 键名前缀即可根治。
+   - 请确认是否已修改 `src/storage.ts` 中的 `scope.subject` 与 `scope.course`。改用新学科独立作用域后，`localStorage` 与 IndexedDB 会自动完全隔离，不再读取旧数学缓存。
 4. **Q：我能顺手把不用的数学文件全删掉减小文件体积吗？**
    - **新手前期千万别急着大删！** 像 `research/reuse/` 被 `Trial.tsx` 静态导入，乱删会直接编译失败。等你的新学科全部知识点跑稳后，再专门让 AI 做一次“移除未引用数学模块 + 清理 `Trial.tsx` 静态导入”的瘦身步骤，把单文件体积压到 1～2 MB 以内。
 5. **Q：除了直接改当前 React 源码，有没有更适合零基础用户批量做新学科的路线？**

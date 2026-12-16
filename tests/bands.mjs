@@ -1,3 +1,4 @@
+import {foundations} from '../src/foundations.ts'
 import {chromium} from '@playwright/test'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
@@ -19,6 +20,16 @@ for(let stage=0;stage<5;stage++){
  if(stage===2)await shot('catalog')
  const items=await q('section button[data-item]').evaluateAll(els=>els.map(e=>e.dataset.item))
  for(let id of items){
+ if(foundations[id]){
+ const lesson=foundations[id]
+ await q('[data-item='+id+']').tap()
+ await q('.pathway button').last().tap()
+ await q('.choices').getByRole('button',{name:lesson.options[lesson.correct],exact:true}).tap()
+ assert.match(await q('.basic > [role=status]').innerText(),/答对/)
+ await q('header button').tap()
+ count++
+ continue
+ }
  if(['normal','angle','ellipse','wave','slope'].includes(id))continue
  await q('[data-item='+id+']').tap()
  try{
@@ -44,14 +55,15 @@ for(let stage=0;stage<5;stage++){
  if(await q('.katex-error').count())bad.push([id,i,'latex'])
  }
  await p.waitForTimeout(120);await q('.turns button').last().tap()
- if(check[id]){
+ if(check[id] && id!=='stop'){
  const input=q('.focus form input')
  for(let v of ['999',check[id]]){
  await input.fill(v);await q('form button').tap()
  assert.equal((await q('[role=status]').innerText()).includes('结果正确'),v!== '999')
  }}
  if(await q('.reveal').count())await q('.reveal').tap()
- await q('.focus summary').tap()
+ await q('.focus summary').last().tap()
+ if(id==='stop')assert((await q('.wt-ans').innerText()).includes(check.stop))
  if(id==='cosine')await shot('review')
  if(links[id]){
  await q('.jump').last().tap()

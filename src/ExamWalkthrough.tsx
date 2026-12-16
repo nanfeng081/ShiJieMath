@@ -1,3 +1,4 @@
+import {Enlarge} from './Visual'
 import {useState,type ReactNode} from 'react'
 import {Text} from './ui'
 import {MascotCard} from './Mascot'
@@ -264,7 +265,7 @@ export function ExamWalkthrough({
     <button type="button" className="wt-figbtn" aria-pressed={showFig} onClick={()=>setFig(v=>!v)}>
      {showFig?'收起互动图示':'结合互动图示看原题'}
     </button>
-    {showFig&&<div className="wt-figbox">{visual}</div>}
+    {showFig&&<div className="wt-figbox"><Enlarge>{visual}</Enlarge></div>}
    </div>}
    {total>0&&<div className="wt-steps">
     <div className="wt-bar">

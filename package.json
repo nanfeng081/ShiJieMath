@@ -1,12 +1,15 @@
 {
   "name": "mathsteps",
-  "version": "1.0.0",
+  "version": "2027.3.0",
+  "engines": { "node": ">=26.13.0" },
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node assets.mjs && vite",
     "build": "node assets.mjs && tsc && vite build",
     "start": "node server.mjs",
+    "bundle": "npm run build && node offline.mjs --first && python scripts/package.py",
+    "test:public": "npm run build && node scripts/test-public.mjs",
     "test": "playwright test"
   },
   "dependencies": {

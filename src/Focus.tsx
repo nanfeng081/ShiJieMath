@@ -1,3 +1,5 @@
+import {storage} from './storage'
+import {Citation,Enlarge} from './Visual'
 import {useState} from 'react'
 import {Text} from './ui'
 import {units} from './units'
@@ -122,19 +124,20 @@ const checks:Record<string,[string,string,string,string]>={
  stop:['P(X=4)，填最简分数','8/27','8/81','第四次投中或投不中都会停。']}
 export function Focus({id,link,lab}:{id:string;link:(id:string)=>void;lab:React.ReactNode}){
  const u=units[id],last=u.steps.length
- const [i,go]=useState(()=>{try{const n=Number(localStorage.getItem('level-progress-'+id));return Number.isInteger(n)&&n>=0&&n<=last?n:0}catch{return 0}}),[n,reveal]=useState(0),[entry,type]=useState(''),[msg,result]=useState('')
- const stage=(k:number)=>{go(k);try{localStorage.setItem('level-progress-'+id,String(k))}catch{}window.scrollTo(0,0)}
+ const [i,go]=useState(()=>{try{const n=Number(storage.getItem('level-progress-'+id));return Number.isInteger(n)&&n>=0&&n<=last?n:0}catch{return 0}}),[n,reveal]=useState(0),[entry,type]=useState(''),[msg,result]=useState('')
+ const stage=(k:number)=>{go(k);try{storage.setItem('level-progress-'+id,String(k))}catch{}window.scrollTo(0,0)}
  const chain=steps[id]||[],test=id==='stop'?undefined:checks[id]
  const next=Object.keys(units).filter(k=>units[k].back===id)
  return <article className="leaf focus">
  <small>{bands[u.stage]} 分　·　{u.book}</small><h1>{u.name}</h1>
- <div className="source">{u.exam}</div>
+ <div className="source">{u.exam}</div><Citation source={u.source}/>
  <div className="pathway">{[...u.steps.map((_,j)=>'第 '+(j+1)+' 步'),'真题回练'].map((title,j)=><button key={title} aria-pressed={j===i} onClick={()=>stage(j)}>{title}</button>)}</div>
  {i<last?<><h2>{u.steps[i][0]}</h2><p>{u.steps[i][1]}</p>
- {id==='area'?lab:setup[id]?<Figure id={id} i={i}/>:<Explore id={id} i={i}/>}
- </>:<><h2>真题可视化讲解与自查</h2><small>按原卷考法拆解，先想一想，随时展开下方可视化原题讲解（不用翻试卷）。</small><p>{u.ask}</p><ReadPrompt id={id}/>
+ <Enlarge>{id==='area'?lab:setup[id]?<Figure id={id} i={i}/>:<Explore id={id} i={i}/>}</Enlarge>
+ </>:<><h2>真题可视化讲解与自查</h2><small>按原卷考法拆解，先想一想，随时展开下方可视化原题讲解（不用翻试卷）。</small><p>{u.ask}</p><Citation source={u.questionSource}/><ReadPrompt id={id}/>
  {test&&<form onSubmit={e=>{e.preventDefault();const a=entry.trim().replaceAll(' ','').replace('−','-').replace('／','/').replace('°','')
  result((a===test[1]||Math.abs(numeric(a)-numeric(test[1]))<1e-9)?'结果正确。再核对下方每一步的依据是否完整。':a===test[2]?test[3]:'与参考结果不符。检查单位、符号和输入格式，或展开一步提示。')}}><label>{test[0]}<input required autoComplete="off" value={entry} onChange={e=>{type(e.target.value);result('')}}/></label><button>核对</button></form>}
+ {msg&&<Citation source={u.solutionSource}/>}
  {msg?<MascotCard id={id} stage={u.stage} size="chibi" mood={msg.includes('结果正确')?'happy':'sad'} asStatus text={msg}/>:<div role="status"/>}
  {n>0&&<MascotCard id={id} stage={u.stage} size="chibi" mood="think">
   {chain.slice(0,n).map((s,k)=><p className="clue" key={k}>{k===0&&<b>{personas[pickPersona(id,u.stage)].hintLead}</b>}{k+1}　{s}</p>)}

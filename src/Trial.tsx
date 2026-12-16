@@ -1,11 +1,9 @@
-import {useEffect,useState,useRef} from 'react'
+import {BackupPanel} from './BackupPanel'
+import {storage} from './storage'
+import {useEffect,useState} from 'react'
 import {ChevronRight,ArrowLeft,BookOpen} from 'lucide-react'
 import {Normal} from './Normal'
 import {sample} from './sample'
-import ellipse from '../research/reuse/gaoshu/dist/m01-ellipse.html?raw'
-import slope from '../research/reuse/gaoshu/dist/m04-derivative.html?raw'
-import angle from '../research/reuse/gaoshu/dist/m16-dihedral.html?raw'
-import wave from '../research/reuse/math-viz-demos/k12/math-cases/高中/C-G02-sinx/index.html?raw'
 import apache from '../research/reuse/gaoshu/LICENSE?raw'
 import mit from '../research/reuse/math-viz-demos/LICENSE?raw'
 import three from '../node_modules/three/LICENSE?raw'
@@ -13,12 +11,14 @@ import './trial.css'
 
 import {Focus,bands as titles} from './Focus'
 import {units} from './units'
-import law from '../research/reuse/gaoshu/dist/m18-sinelaw.html?raw'
 import {ReadPrompt} from './ReadPrompt'
 import {PaperCheck} from './PaperCheck'
 import {Foundation,badge,due,title} from './Foundation'
 import {foundations} from './foundations'
 import {ExamWalkthrough} from './ExamWalkthrough'
+import {Live,type Model} from './Live'
+import {Enlarge} from './Visual'
+import {stageHints} from './mascotConfig'
 import {MascotCard} from './Mascot'
 const aliases:Record<string,string>={
  line:'一次函数 直线 斜率 截距 点斜式',quad:'二次函数 抛物线 顶点 开口',rise:'二次函数 函数 单调性 递增 递减 顶点',
@@ -117,37 +117,13 @@ const mods:Record<string,[string,string,string,string,string]>={
  ellipse:['椭圆为什么有两个焦点','移动笔尖，找出不变的总长度','选择性必修一 · 第 3 章','把两个焦点想成图钉。拉紧的绳子绕过笔尖 P，绳长是 2a，两钉相距 2c。先拖动 P，再试 c=a。绳子刚好够长时，笔还能绕出一个圈吗？','只有 0<c<a 时才形成教材中的椭圆。2026 第 18 题首问（3 分）中，左焦点为 (−1,0)，所以 c=1。离心率 c/a=1/2 得 a=2。最高点到每个焦点的距离都是 a，勾股定理给出 b²=a²−c²=3，于是 x²/4+y²/3=1。'],
  angle:['二面角 · 为什么要作两条垂线','旋转模型，对比正确作图和随意连线','必修二 · 8.6.3','想象一本摊开的书，书脊是两个面的交线，叫棱。选定书脊上一点 O，沿两页各画一条垂直于书脊的射线。先旋转视角，再移动 O，观察哪个角保持不变。','两页上各自垂直于棱的射线，沿棱平移后方向不变，所以角度不变。2024 第 17 题第二问（整题 15 分）需要利用二面角反求长度。找到正确的角是第一步，还需把已知角写成边长关系。']
 }
-const style='<style>.nav,.phead,.tools,.walk,.layers,footer,h1,.sub,#btnCopy{display:none!important}body{background:white!important;margin:0}.wrap{padding:4px!important}.grid,.layout{gap:8px!important}.panel{padding:10px!important}.stage{max-height:315px}.stage-card{padding:3px}button{touch-action:manipulation}.panel button{min-height:44px}input[type=range]{min-height:35px}#scene{max-height:305px}#scene text{font-size:26px!important}html{overflow:hidden}</style>'
-function embed(html:string,id:string){
- const hook='<script>let lastTap=null; document.addEventListener("pointerup",e=>{const b=e.target.closest("button");if(b&&e.pointerType==="touch"&&!b.disabled){lastTap=[b,performance.now()];b.click()}}); document.addEventListener("click",e=>{if(e.isTrusted&&e.detail&&lastTap&&e.target.closest("button")===lastTap[0]&&performance.now()-lastTap[1]<650){e.preventDefault();e.stopImmediatePropagation()}},true);new ResizeObserver(()=>parent.postMessage({name:"mathHeight",h:document.body.scrollHeight},"*")).observe(document.body)</script>'
- return html.replace('</head>',style+'</head>').replace('</body>',hook+'</body>')
- .replace('只有垂直于棱的那两条射线，才量得出二面角。','按定义作两条垂直于棱的射线，就能稳定地量出二面角。')
- .replace('两条焦半径此消彼长','两段长度随动点改变')
- .replace('if (trace.length > 1){','if (th > 0){trace=Array.from({length:121},(_,j)=>({t:j*th/120,y:Math.sin(j*th/120)}));')
- .replace('S.seg(P, f1,', "if(g.state==='none'){S.dot(f1,4.5,'#D93B4A');S.dot(f2,4.5,'#D93B4A');return} S.seg(P, f1,")
- .replace("verdict: function (st, v) {",id==='ellipse'?"verdict: function (st, v) {document.getElementById('meter').hidden=st.c>st.a;if(st.c===0)return {html:'焦点重合时，每段距离都为 a，轨迹是圆。'};":"verdict: function (st, v) {")
- .replace('椭圆没消失，只是退化了。','这时不满足教材中椭圆的定义。')
-
-
- .replace('data-invariant="1"','data-invariant="1" data-book="'+id+'"')
-}
-const pages:Record<string,string>={area:embed(law.replace('A: 52, B: 63, R: 2.0','A: 75, B: 60, R: 1.5').replace('if (m.onInput) m.onInput(st, c.key);','if (m.onInput) m.onInput(st, c.key);syncControls();'),'area'),angle:embed(angle,'angle'),slope:embed(slope,'slope'),ellipse:embed(ellipse,'ellipse'),wave:embed(wave,'wave')}
-function Live({id}:{id:string}){
- const ref=useRef<HTMLIFrameElement>(null)
- const [h,size]=useState(900)
- useEffect(()=>{
- const fn=(e:MessageEvent)=>{if(e.source===ref.current?.contentWindow&&e.data?.name==='mathHeight'&&Number.isFinite(e.data.h))size(Math.min(3000,e.data.h+8))}
- window.addEventListener('message',fn);return ()=>window.removeEventListener('message',fn)
- },[])
- return <iframe ref={ref} title={mods[id]?.[0]||units[id].name} sandbox="allow-scripts" style={{height:h}} srcDoc={pages[id]}/>
-}
 function Chapter({link}:{link:(id:string)=>void}){
- const [i,go]=useState(()=>{try{return Math.min(10,Math.max(0,Number(localStorage.getItem('normal-step'))||0))}catch{return 0}})
+ const [i,go]=useState(()=>{try{return Math.min(10,Math.max(0,Number(storage.getItem('normal-step'))||0))}catch{return 0}})
  const step=sample.steps[i]
- const move=(k:number)=>{go(k);try{localStorage.setItem('normal-step',String(k))}catch{}window.scrollTo(0,0)}
+ const move=(k:number)=>{go(k);try{storage.setItem('normal-step',String(k))}catch{}window.scrollTo(0,0)}
  return <><div className="pathway">{['旗杆','反例','折纸','判定','找线','辅助线','真题','推理','证明','迁移','独立写'].map((s,j)=><button key={s} aria-pressed={j===i} onClick={()=>move(j)}>{s}</button>)}</div>
  <div className="leaf" key={i}><small>{i===6?sample.exam:sample.book} · {i+1}/11</small><h2>{step?.[0]||'不看图试想 · 可视化核对'}</h2><p>{step?.[1]||sample.ask}</p>
- {step?<Normal i={i}/>:<ExamWalkthrough id="normal" exam={sample.exam} ask={sample.ask} steps={['① PA⊥底面 ABCD，AB 在底面内 ⇒ PA⊥AB。','② 已知 AD⊥AB，且 PA 与 AD 在平面 PAD 内交于点 A ⇒ AB⊥平面 PAD。','③ AB 在平面 PAB 内 ⇒ 平面 PAB⊥平面 PAD。']} result={sample.answer} visual={<Normal i={6}/>} summaryText="核对证明的三个环节（含可视化原题图解）"/>}
+ {step?<Enlarge><Normal i={i}/></Enlarge>:<ExamWalkthrough id="normal" exam={sample.exam} ask={sample.ask} steps={['① PA⊥底面 ABCD，AB 在底面内 ⇒ PA⊥AB。','② 已知 AD⊥AB，且 PA 与 AD 在平面 PAD 内交于点 A ⇒ AB⊥平面 PAD。','③ AB 在平面 PAB 内 ⇒ 平面 PAB⊥平面 PAD。']} result={sample.answer} visual={<Normal i={6}/>} summaryText="核对证明的三个环节（含可视化原题图解）"/>}
  {i===10&&<ReadPrompt id="normal"/>}{i===10&&<PaperCheck id="normal" link={link}/>}
  {i===0&&<details><summary>为什么也能说它垂直于不过杆脚的线？</summary><p>在地面上过 B 画一条与那条线平行的直线。平移没有改变方向，比较方向时仍然是直角。线面垂直说的是平面内所有方向。</p></details>}
  {i===3&&<details><summary>为什么两个方向足够？</summary><p>把两条相交线看成地面上的两条坐标轴，可以斜着交。地面上任意位移都能分成沿这两条轴走的两段。每一段沿杆方向的投影都是零，加在一起仍为零。如果两轴平行，就不能拼出另一个方向。</p></details>}
@@ -156,22 +132,22 @@ function Chapter({link}:{link:(id:string)=>void}){
 }
 type Link={id:string;title:string;tip:string;status:string;url:string}
 export function Trial({list,Mark}:{list:Link[];Mark:()=>React.JSX.Element}){
- const [at,select]=useState(()=>{try{const n=Number(localStorage.getItem('trial-stage'))||0;return Math.min(Math.max(0,n),groups.length-1)}catch{return 0}})
+ const [at,select]=useState(()=>{try{const n=Number(storage.getItem('trial-stage'))||0;return Math.min(Math.max(0,n),groups.length-1)}catch{return 0}})
  const [active,open]=useState('')
  const [query,setQuery]=useState('')
  const [filter,apply]=useState(0)
- const [pathIndex,setPath]=useState(()=>{try{return Number(localStorage.getItem('lesson-path-'+at)??-1)}catch{return -1}})
- useEffect(()=>{try{localStorage.setItem('lesson-path-'+at,String(pathIndex))}catch{}},[at,pathIndex])
+ const [pathIndex,setPath]=useState(()=>{try{return Number(storage.getItem('lesson-path-'+at)??-1)}catch{return -1}})
+ useEffect(()=>{try{storage.setItem('lesson-path-'+at,String(pathIndex))}catch{}},[at,pathIndex])
  const path=paths[at]?.[pathIndex]
  const shown:[string,string[]][]=path?[[path[0],path[2]]]:groups[at]
  const submenu=path?.[2].indexOf(active)??-1
- const [last,remember]=useState(()=>{try{return localStorage.getItem('foundation-last')||''}catch{return ''}})
+ const [last,remember]=useState(()=>{try{return storage.getItem('foundation-last')||''}catch{return ''}})
  const current=groups[at].flatMap(([,ids])=>ids)
  const pick=path?(path[2].includes(last)?last:path[2][0]):current.includes(last)?last:['dataTable','parallel','cosine','area','speed'][at]
  const matches=(id:string)=>!filter||(filter===1?firstQuestions.includes(id):due(id))
  const count=current.filter(due).length
  const choose=(n:number,id='')=>{if(at!==n){apply(0);setPath(-1)}
- select(n);open(id);if(id)remember(id);try{if(id)localStorage.setItem('foundation-last',id);localStorage.setItem('trial-stage',String(n))}catch{}window.scrollTo(0,0)}
+ select(n);open(id);if(id)remember(id);try{if(id)storage.setItem('foundation-last',id);storage.setItem('trial-stage',String(n))}catch{}window.scrollTo(0,0)}
  const m=mods[active]
  const link=(id:string)=>{
  const n=groups.findIndex(g=>g.some(([,ids])=>ids.includes(id)))
@@ -189,7 +165,7 @@ export function Trial({list,Mark}:{list:Link[];Mark:()=>React.JSX.Element}){
   return ok?{id,stage,name,sub}:null
  }).filter(Boolean) as {id:string;stage:number;name:string;sub:string}[])):[]
  return <div className="trial"><header><div className="top wrap"><div className="brand"><Mark/>拾阶数学</div>{active?<button onClick={()=>choose(at)}><ArrowLeft size={16}/>课程目录</button>:<small>安徽 · 2027</small>}</div></header>
- <main>{foundations[active]?<Foundation key={active} id={active} link={link} exit={()=>choose(at)}/>:active==='normal'?<Chapter link={link}/>:units[active]&&!m?<Focus key={active} id={active} link={link} lab={active==='area'?<Live id="area"/>:null}/>:m?<article className="leaf"><small>{m[2]}</small><h1>{m[0]}</h1><p>{m[3]}</p><Live id={active}/><ExamWalkthrough id={active} exam={m[2]} ask={m[3]} steps={[m[4]]} result="可结合上方互动图重新拖动验证每一步条件。" summaryText="回到高考 · 可视化原题讲解"/>{active==='ellipse'&&<button className="jump" onClick={()=>link('focus26')}>2026 首问 · 自己写方程 →</button>}{active==='wave'&&<button className="jump" onClick={()=>link('trig')}>← 回看特殊角</button>}{active==='wave'&&<button className="jump" onClick={()=>link('even')}>进阶 · 根据对称性找相位 →</button>}<button onClick={()=>choose(at)}>返回目录</button></article>:<>
+ <main>{foundations[active]?<Foundation key={active} id={active} link={link} exit={()=>choose(at)}/>:active==='normal'?<Chapter link={link}/>:units[active]&&!m?<Focus key={active} id={active} link={link} lab={active==='area'?<Live id="area"/>:null}/>:m?<article className="leaf"><small>{m[2]}</small><h1>{m[0]}</h1><p>{m[3]}</p><Enlarge><Live id={active as Model}/></Enlarge><ExamWalkthrough id={active} exam={m[2]} ask={m[3]} steps={[m[4]]} result="可结合上方互动图重新拖动验证每一步条件。" summaryText="回到高考 · 可视化原题讲解"/>{active==='ellipse'&&<button className="jump" onClick={()=>link('focus26')}>2026 首问 · 自己写方程 →</button>}{active==='wave'&&<button className="jump" onClick={()=>link('trig')}>← 回看特殊角</button>}{active==='wave'&&<button className="jump" onClick={()=>link('even')}>进阶 · 根据对称性找相位 →</button>}<button onClick={()=>choose(at)}>返回目录</button></article>:<>
  <div className="searchbox" role="search">
   <div className="s-row">
    <span aria-hidden="true">🔍</span>
@@ -203,7 +179,7 @@ export function Trial({list,Mark}:{list:Link[];Mark:()=>React.JSX.Element}){
  </div>
  <button className="cover" onClick={()=>link(pick)}><small><BookOpen size={18}/>　{titles[at]} 分 · {pick===last?'继续上次阅读':path?'本组第一课':'建议起点'}</small><strong>{mods[pick]?.[0]||list.find(v=>v.id===pick)?.title||title(pick)}</strong><span>{pick===last?'回到这一课':path?'从这里开始':at===0?'2025 第 15 题首问 · 点表格找分母':'开始学习'} →</span></button>
  <h2>选择学习阶段</h2><div className="bands">{titles.map((s,i)=><button key={s} aria-pressed={at===i} onClick={()=>choose(i)}>{s}</button>)}</div>
- <MascotCard stage={at} size="large" text={['从读数、辨符号和一步计算起步，先点开图试着动一动手～','把两三个步骤连起来，稳稳拿下常见大题的第一问。','这一段聚焦单调性、对数运算、余弦定理与切线，把每步依据理顺。','跨步骤综合推理：盯紧题目给的衔接条件，把前后两问串起来。','高阶参数、临界点与压轴拆解，抓住不变量和边界条件。'][at]}/>
+ <MascotCard stage={at} size="large" text={stageHints[at]}/>
  <p className="note">{['先做读数、辨符号和一步计算。','把两三个步骤连起来，试着独立写出大题首问。','先学余弦定理，用它解决解三角形的第一问。','把角度、面积和边长联系起来，学习跨步骤推理。','再加入参数分类、向量与条件概率。'][at]} 区间用于安排学习顺序，可以跳读。</p>
  {paths[at]?.length>0&&<div className="routebox"><select aria-label="按目标选小组" value={pathIndex} onChange={e=>{setPath(+e.target.value);apply(0)}}>
  <option value="-1">按目标选课 · 每组 2～4 节</option>
@@ -217,6 +193,7 @@ export function Trial({list,Mark}:{list:Link[];Mark:()=>React.JSX.Element}){
  const u=foundations[id]||units[id];const body=<><div><b>{t?.[0]||old?.title||u?.name||sample.name}</b><small>{t?.[1]||old?.tip||u?.aim||'2025 年第 17 题首问 · 整题 15 分，首问未单列'}</small>{u&&<small className="examtag">{u.exam}</small>}{badge(id)&&<small className="saved">{badge(id)}</small>}</div><ChevronRight size={17}/></>
  return old?<a key={id} data-item={id} href={old.url}>{body}</a>:<button key={id} data-item={id} onClick={()=>choose(at,id)}>{body}</button>})}</section>})}
  <p className="note">选用 2024—2026 年真题。整题分值仅供参考，同一道题的分数不重复计算。阅读进度不代表掌握。建议始终用同一浏览器打开同一份文件。</p>
+ <BackupPanel/>
  <details><summary>模型来源与开源许可</summary><p>正弦定理、椭圆、割线和二面角取自 qzp001 的不变量动态模型实验室（gitcode.com/qzp001/gaoshu，8acf7a1，代码 Apache 2.0，文档 CC BY 4.0，creativecommons.org/licenses/by/4.0/）。正弦曲线来自一知未来 math-viz-demos（2c3a88d）。已调整手机排版、导航、说明和拖动轨迹。立体几何样章用 Three.js 投影。教学文字与教材例图对应，非教材原文。</p><pre>{apache+'\n'+mit+'\n'+three}</pre></details></>}
  {active&&path&&submenu>=0&&<div className="routebox routed"><small>{path[0]} · 第 {submenu+1} / {path[2].length} 节</small>
  {path[2][submenu+1]?<button className="jump" onClick={()=>link(path[2][submenu+1])}>本组下一节 · {mods[path[2][submenu+1]]?.[0]||title(path[2][submenu+1])} →</button>:<button className="jump" onClick={()=>choose(at)}>回到本组目录</button>}</div>}</main></div>

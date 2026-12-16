@@ -1,9 +1,9 @@
 import { chromium } from '@playwright/test'
 import assert from 'node:assert/strict'
 import QR from 'qrcode'
-const url = process.argv[2] || 'https://shijie-math-2027.eternalpeony10.chatgpt.site/'
+const url = process.argv[2] || 'http://127.0.0.1:4173/'
 const prefix = process.argv[2] ? 'cloudbase' : 'public'
-assert.equal(new URL(url).protocol,'https:')
+if(process.argv[2])assert.equal(new URL(url).protocol,'https:')
 
 const browser = await chromium.launch({ channel: 'msedge' })
 try {
