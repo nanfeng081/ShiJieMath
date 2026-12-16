@@ -1,45 +1,70 @@
-# 拾阶数学（ShiJieMath）｜2027 安徽高考离线互动高中数学教材（v2027.4.0）
+<div align="center">
 
-> 一本**会讲解、能动手拖动探索、纯离线零广告、手机竖屏友好**的高中数学分层互动教材，面向 2027 年安徽高考（新课标Ⅰ卷），覆盖 **0 → 120 分** 五段阶梯学习路线；同时开源完整的跨学科离线教材创作套件，支持复刻物理、化学、历史、政治、地理等任意学科。
+<img src="media/logo.png" width="88" alt="拾阶数学">
 
----
+# 拾阶数学
 
-## 📥 快速下载与使用入口（v2027.4）
+**会讲解、能动手、纯离线的高中数学互动教材**
 
-🌐 **不想下载，立刻在浏览器试学数学？** 直接打开 **[在线互动网页版（GitHub Pages）](https://nanfeng081.github.io/ShiJieMath/)**。
+面向 2027 安徽高考（新课标Ⅰ卷）· 0 → 120 分五段阶梯 · 免费 · 无广告 · 无需联网
 
-| 资源分类 | 直接下载 / 访问入口（v2027.4） | 适合做什么 |
-| :--- | :--- | :--- |
-| **📱 APK（安卓安装包）** | [直接下载 `ShiJieMath-v2027.4.apk`（原签名新版）](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJieMath-v2027.4.apk) | **安卓手机直接使用数学教材**：零联网零权限、无地址栏全屏、本地保存学习进度，内置 `v2027.4` 全部自测分层教学图形，使用原签名支持老用户无痛覆盖升级 |
-| **🌐 离线 HTML** | [直接下载 `ShiJieMath-2027-Anhui-Full.html`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJieMath-2027-Anhui-Full.html) | **浏览器直接使用数学教材**：电脑/手机断网双击即学，内置 `v2027.4` 全部新能力、自测分层教学图形与目录底部本地 JSON 进度备份与恢复 |
-| **📦 Creator Kit** | [直接下载 `ShiJie-Creator-Kit.zip`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Creator-Kit.zip) | **完整工程源码及创作工具，适合直接交给 AI 制作新教材**：解压后放进教材与真题，交给 Codex / Antigravity / Claude Code / Cursor 等任意 AI 即可自动构建新学科 |
-| **🧰 Dev Resources** | [直接下载 `ShiJie-Dev-Resources.zip`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Dev-Resources.zip)（或浏览 [`skills/shijie-content-studio/`](skills/shijie-content-studio/)） | **独立 Skills、工作流及开发参考资料，适合按需借鉴和自由创作**：含完整方法论、提示词模板、资料模板、校验脚本与物理/历史复刻示例 |
-| **📖 中文教程** | [直接下载 `ShiJie-Creator-Tutorial.md`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Creator-Tutorial.md) · [在线阅读](creator/拾阶跨学科创作套件使用教程.md) | **帮助用户了解各资源的使用方式**：零基础 4 步上手指南、环境说明与常见问题速查 |
+[![版本 v2027.4](https://img.shields.io/badge/版本-v2027.4-14785f)](https://github.com/nanfeng081/ShiJieMath/releases/latest)
+[![许可 MIT](https://img.shields.io/badge/许可-MIT-435db7)](LICENSE)
+![纯离线可用](https://img.shields.io/badge/运行-纯离线可用-2e7d63)
 
-> 💡 **省心提醒（避免重复下载）**：
-> **`ShiJie-Creator-Kit.zip` 已经完整包含**全部工程源码、Skills（`skills/shijie-content-studio/`）、多 AI 工作流与跨学科制作指南、物理《牛顿第二定律》与历史《商鞅变法》完整复刻示例（含可直接双击打开的离线 HTML 成品）、文理科资料模板、环境自检/数据校验/离线构建/浏览器冒烟脚本、以及完整的中文使用教程。**下载了 Creator Kit 无需重复下载 Dev Resources 或中文教程。**
+**[在线试用](https://nanfeng081.github.io/ShiJieMath/)** · **[下载安卓版](https://github.com/nanfeng081/ShiJieMath/releases/latest)** · [用 AI 复刻到其他学科](#用-ai-复刻一本新教材)
 
----
+<br>
 
-## 🎯 核心特色（v2027.4.0）
+<img src="media/hero.png" width="860" alt="拾阶数学在手机和电脑上的界面">
 
-1. **五段阶梯拆解，平滑提分曲线（112 个课程入口 · 31 条目标短路线）**
-   - 将同一知识点按分数段拆成不同深度（`0～40` → `40～60` → `60～80` → `80～100` → `100～120`），支持随时跳读、按目标选小组，也能一键回退补前置基础。
-2. **拒绝纯文字说教：全量可动手互动实验 + 3D 立体几何 + 手机全屏缩放**
-   - 内置数十个专属 SVG 动态实验与 Three.js 三维旋转立体几何模型；互动图、原题图与自测图均支持一键**页内全屏放大/收起**（退出后完整保留滑块位置与答题状态，触屏不与页面上下滑动冲突，安卓返回键优先收起全屏）。
-3. **宿舍友好：内置「可视化原题讲解与解析」与 80 分分层自测教学图**
-   - 每节真题步骤均内置完整原题卡、分步高亮解析与互动图示，不用翻纸质试卷；支持按需挂接独立的自测题干图/辅助图/错答引导图/作答后解析图（`figures.stem / helper / onWrong / solution`）；
-   - `v2027.4.0` 精选 **24 节基础课 + 2 节进阶课 + 120 道换数复习变式题**完成 80 分分层配图：**80 分以下默认显示无剧透题意示意图**，**80 分及以上默认独立审题、点错后即时弹出「错因引导解析图」**助推学生看清关键关系后重选找到正解，换数复习时图上数字与题干实时同步。
-4. **首页关键词检索 + 隔天换数复习 + 可选来源标注**
-   - 支持直接搜「函数」「二次函数」「一次函数」「指数对数」「数列」「椭圆」「立体几何」「2025第15题」等快速定位；自测首答后自动安排隔天换数填空复习；课程与题目支持可选的教材/真题/解析来源标注。
-5. **配置化伴学助教 + 16 套正面表情反馈**
-   - 四位助教分阶段与课时伴学，答题正确/错误、查看提示与原理时实时切换 `idle / think / happy / sad` 表情；跨学科创作只需在 [`src/mascotConfig.ts`](src/mascotConfig.ts) 集中配置角色与引导语。
-6. **纯本地离线 · 学科进度隔离 · JSON 备份与恢复**
-   - 所有公式（KaTeX）、脚本、图形与样式全部内联打包，零广告、零登录、零联网；目录底部支持纯本地 JSON 学习进度导出与恢复（跨学科只需改 [`src/storage.ts`](src/storage.ts) 的 `scope.subject / scope.course`，各学科数据自动隔离互不覆盖）。
+</div>
 
 ---
 
-## 📚 知识模块全景（紧扣人教 A 版教材与 2024–2026 安徽高考新课标Ⅰ卷）
+## 下载
+
+### 我要学习（学生、家长）
+
+| | 方式 | 说明 |
+|---|---|---|
+| 🌐 | [在线网页版](https://nanfeng081.github.io/ShiJieMath/) | 不用下载，打开就学 |
+| 📱 | [安卓安装包 APK](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJieMath-v2027.4.apk) | 手机安装，断网可用，不需要任何权限 |
+| 💻 | [离线网页文件 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJieMath-2027-Anhui-Full.html) | 电脑或手机下载后双击打开，断网可用 |
+
+<sub>安卓首次安装需在系统里允许“安装未知来源应用”。旧版可直接覆盖升级，学习记录会保留。</sub>
+
+### 我要做教材（老师、开发者）
+
+| | 资源 | 说明 |
+|---|---|---|
+| 📦 | [Creator Kit](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Creator-Kit.zip) | **推荐**：完整源码、Skills、示例和教程，一个包就够 |
+| 🧰 | [Dev Resources](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Dev-Resources.zip) | 只要 Skills、工作流和校验脚本时下载（或直接浏览 [`skills/shijie-content-studio/`](skills/shijie-content-studio/)） |
+| 📖 | [中文教程](creator/拾阶跨学科创作套件使用教程.md) | 在线阅读，四步上手（[下载 Markdown](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Creator-Tutorial.md)） |
+
+---
+
+## 它长什么样
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="media/demo-drag.gif" alt="拖动滑块观察抛物线图像实时变化"><br><b>动手拖，图像跟着变</b><br>数十个互动实验，告别纯文字说教。</td>
+<td width="50%" valign="top"><img src="media/demo-3d.gif" alt="旋转三维立体几何四棱锥模型"><br><b>立体几何可以转</b><br>三维模型随手旋转，一键全屏放大。</td>
+</tr>
+<tr>
+<td width="50%" valign="top"><img src="media/demo-onwrong.png" alt="答错后弹出错因引导解析图"><br><b>做错了，告诉你错在哪</b><br>按分数段分层提示，不提前剧透答案。</td>
+<td width="50%" valign="top"><img src="media/demo-review.png" alt="换数复习时图上数字与题干同步变化"><br><b>隔天换数再练</b><br>换数复习，图上数字与题干同步。</td>
+</tr>
+</table>
+
+- **五段阶梯**：同一知识点按 0～40、40～60、60～80、80～100、100～120 分拆成不同深度，112 个课程入口，可随时跳读或回退补基础。
+- **真题就在页面里**：原题卡、分步解析、互动图示，不用翻纸质试卷。
+- **完全本地**：零广告、零登录、零联网；学习进度保存在本机，可导出备份。
+
+<details>
+<summary><b>知识模块全景</b>（紧扣人教 A 版与 2024–2026 安徽高考）</summary>
+
+<br>
 
 | 核心模块 | 基础层（0～60） | 中档层（60～100） | 高阶层（100～120） |
 |---|---|---|---|
@@ -51,9 +76,28 @@
 | **概率统计** | 中位数/平均数、古典概型计数 | 列联表条件概率、投篮分布列、排列组合与二项式、数学期望 $E(X)$、正态分布、独立性检验 $\chi^2$ | 尾概率、条件尾概率综合 |
 | **其他高频基础** | 集合交并补、常用逻辑（充要与量词否定）、复数、向量坐标、弧度与特殊角、二次不等式 | 基本不等式、同角与二倍角公式、正余弦定理与三角形面积、直线与圆 | 延长线坐标法、三角参数周期综合 |
 
+</details>
+
 ---
 
-## 🛠️ 本地构建、验收与打包
+## 用 AI 复刻一本新教材
+
+拾阶的整套做法是开源的。把你的教材和真题交给 AI，就能做出一本同样能互动、能离线的新学科教材。
+
+<img src="media/creator-demos.png" width="860" alt="物理和历史复刻示例">
+
+**1 下载** Creator Kit → **2 放入** 教材与真题 → **3 交给 AI**（Codex、Claude Code、Cursor、Antigravity 等）→ **4 得到** 单文件离线教材
+
+现成示例，可直接打开体验：
+[物理 · 牛顿第二定律](skills/shijie-content-studio/examples/physics-newton2/demo-physics-newton2.html)（[示例说明](skills/shijie-content-studio/examples/physics-newton2/README.md)） ·
+[历史 · 商鞅变法](skills/shijie-content-studio/examples/history-shangyang/demo-history-shangyang.html)（[示例说明](skills/shijie-content-studio/examples/history-shangyang/README.md)）
+
+延伸阅读：[Agent Skill 主入口](skills/shijie-content-studio/SKILL.md) · [多 AI 接力手册](skills/shijie-content-studio/references/multi-ai-workflow.md) · [跨学科二次开发指南](skills/shijie-content-studio/references/cross-subject-guide.md) · [提示词模板](skills/shijie-content-studio/references/prompt-templates.md)
+
+---
+
+<details>
+<summary><b>本地构建与打包</b>（开发者）</summary>
 
 ### 1. 环境要求与离线单文件 HTML 构建
 需要 **Node.js 26.13.0+**（全量公开回归与统一打包另需 Python 3 + SymPy）：
@@ -82,28 +126,12 @@ npm run bundle
 ### 3. 打包安卓 APK 外壳
 详见 [android-app/APK更新与打包说明.md](android-app/APK更新与打包说明.md)。使用原生 Android WebView 零权限方案，支持 `-CheckBuildOnly` 无签名编译验证；正式签名需自行准备本地 keystore 并设置 `SHIJIE_KEYSTORE_PASS` 环境变量后运行 `android-app/build-apk.ps1`。
 
----
+### 4. 更多工程规范与自动化脚本
+- [工程修复与通用教学能力](skills/shijie-content-studio/references/compatibility-patches.md) · [课程包 Schema 草案](skills/shijie-content-studio/references/schema/course-pack.schema.json) · [交互组件参考](skills/shijie-content-studio/references/visual-widgets.md)
+- 自动化脚本：[check-env.mjs](skills/shijie-content-studio/scripts/check-env.mjs) · [validate-lessons.mjs](skills/shijie-content-studio/scripts/validate-lessons.mjs) · [smoke-test.mjs](skills/shijie-content-studio/scripts/smoke-test.mjs) · [validate-pack.mjs](skills/shijie-content-studio/scripts/validate-pack.mjs) · [verify-math.py](skills/shijie-content-studio/scripts/verify-math.py)
 
-## 🧰 拾阶内容工坊（Skills、多 AI 工作流与跨学科复刻示例 v2027.4.0）
+</details>
 
-如果你想把这套方法复刻到 **中考、小学，或者物理、化学、历史、政治、地理等其他学科**，仓库内置了开箱即用的开源 Skills、工作流模板与两个完整复刻成品，位于 [`skills/shijie-content-studio/`](skills/shijie-content-studio/)：
+## 许可
 
-- **🤖 Agent Skill 主入口**：[SKILL.md](skills/shijie-content-studio/SKILL.md)（可直接复制到 `.agents/skills/`、`.claude/skills/`、`.codex/skills/` 或 `.cursor/skills/`）
-- **🧭 6 阶段多 AI 接力实战手册**：[multi-ai-workflow.md](skills/shijie-content-studio/references/multi-ai-workflow.md)（含环境工具链、自测图与学科隔离实装规范）
-- **📋 复制即用提示词模板**：[prompt-templates.md](skills/shijie-content-studio/references/prompt-templates.md)
-- **🔀 跨学科二次开发指南（含 6 大创作方法论）**：[cross-subject-guide.md](skills/shijie-content-studio/references/cross-subject-guide.md)（含架构解析、何时配自测图、防泄密与防参数错配、如何防 AI 硬套数学模板、移动端适配与物化史政地 5 科方案）
-- **🧩 已内置的工程修复与 5 项通用教学能力**：[compatibility-patches.md](skills/shijie-content-studio/references/compatibility-patches.md)
-- **🧪 完整跨学科复刻示例（含原始资料、源码修改示范与可直接打开的离线 HTML 成品）**：
-  - 理科标杆：[物理 · 牛顿第二定律](skills/shijie-content-studio/examples/physics-newton2/README.md)（直接体验：[demo-physics-newton2.html](skills/shijie-content-studio/examples/physics-newton2/demo-physics-newton2.html)）
-  - 文科标杆：[历史 · 商鞅变法](skills/shijie-content-studio/examples/history-shangyang/README.md)（直接体验：[demo-history-shangyang.html](skills/shijie-content-studio/examples/history-shangyang/demo-history-shangyang.html)）
-- **📐 数据规范与自动化脚本**：
-  - 课程包 Schema 草案与交互组件：[course-pack.schema.json](skills/shijie-content-studio/references/schema/course-pack.schema.json) · [visual-widgets.md](skills/shijie-content-studio/references/visual-widgets.md)
-  - 自动化脚本：[check-env.mjs](skills/shijie-content-studio/scripts/check-env.mjs) · [validate-lessons.mjs](skills/shijie-content-studio/scripts/validate-lessons.mjs) · [smoke-test.mjs](skills/shijie-content-studio/scripts/smoke-test.mjs) · [validate-pack.mjs](skills/shijie-content-studio/scripts/validate-pack.mjs) · [verify-math.py](skills/shijie-content-studio/scripts/verify-math.py)
-
----
-
-## 📄 开源许可与免责声明
-
-- 本项目原创代码采用 **[MIT License](LICENSE)** 开源，免费供个人学习与公益教学使用。
-- 引用的第三方开源模型与前端库均严格保留原始许可与署名，详见 **[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)**。
-- 本项目不含任何教材原件扫描件或商业教辅资源，仅供学习交流使用。
+原创代码采用 [MIT License](LICENSE)。第三方库与模型的许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。本项目不含教材原件扫描件或商业教辅资源。
