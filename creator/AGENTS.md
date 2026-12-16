@@ -1,4 +1,4 @@
-# AGENTS.md｜拾阶跨学科创作套件（v2027.3.0）· AI Agent 统一行动规范
+# AGENTS.md｜拾阶跨学科创作套件（v2027.4.0）· AI Agent 统一行动规范
 
 > 本文件面向 **Codex、Antigravity、Claude Code、Cursor、DeepSeek Harness** 及所有支持项目指令的 AI Agent。**不依赖任何平台的私有 Skill 加载机制**，按本文步骤执行即可带零基础用户从零做出纯离线跨学科学习软件。
 
@@ -12,9 +12,9 @@
 4. **按学科配交互，绝不硬套数学模板**（保留路线 A 自由度，不强行限定固定图形类型）：
    - **理科（数学/物理/化学/生物）**：使用公式（`$...$`）、滑块参数实验（受力箭头、电路、平衡移动、函数图像）、按需配置自测独立图形与换数参数联动复习（参考 `examples/physics-newton2/`）。
    - **文科（历史/政治/地理）**：使用可点击的时间轴、三阶段因果链（背景→措施→影响）、行为主体视角或制度对比卡、区域要素关联图（参考 `examples/history-shangyang/`）；**禁止把数学坐标系/椭圆套到文科上，无合适数值记忆点时禁止硬造数字填空**。
-5. **自测配图防泄密与防参数错配**：
-   - 仅当图形能显著降低读题门槛或辅助解析时才给自测题配置 `figures`；
-   - `figures.stem` 与 `figures.helper` **严禁泄露答案或挂载含答案结论的组件**，解析图一律放入 `figures.solution`（首次有效作答后才挂载）；
+5. **自测分层配图防泄密与防参数错配**：
+   - 宁缺毋滥，仅当图形能显著降低读题门槛或纠偏错因时才给自测题配置 `figures`（参考主仓 `v2027.4.0` 80 分分层示范：24 节基础课 + 2 节进阶课 + 120 道换数联动）；
+   - `figures.stem` 与 `figures.helper` **严禁泄露答案或挂载含答案结论的组件**（低中档基础题可用 `stem` 默认呈现无剧透题设）；高难度题推荐使用 **`figures.onWrong`**（默认隐藏，点错后立即弹出错因引导解析图并允许继续重选正解）；完整解析图放入 `figures.solution`（首次有效作答后才挂载）；
    - **严禁把参数不一致的讲解图借给自测题或换数题**；换数题必须通过 `src/recallData.ts` 第 4 项传入当轮精确参数。
 6. **程序跑通 ≠ 内容正确（必须做内容-图形一致性双重校验）**：
    - 技术验收：`scripts/validate-lessons.mjs` + `tsc --noEmit` + `scripts/build-offline.mjs` + `scripts/smoke-test.mjs`（主仓修改时另跑 `npm run test:public`）；
@@ -50,7 +50,7 @@ node scripts/check-env.mjs
 2. **`src/foundations.ts`**：
    - 新增学科知识点 `Lesson` 对象（唯一英文 ID，`options` 与 `feedback` 数量一致，动态支持 2～4 项，文科推荐 4 选项）；
    - 按需填入可选来源标注：`source`（知识点）、`questionSource`（题目）、`solutionSource`（解析），字段均为 `{ title?, chapter?, page?, question? }`；
-   - 按需配置自测独立图形 `figures: { stem?, helper?, solution? }`（支持 `kind: 'image'` 本地内嵌 `data:image`、`kind: 'component'` 自定义 React/SVG、`kind: 'model'` 本地沙盒模型等；`stem/helper` 严禁泄密答案）。
+   - 按需配置自测独立图形 `figures: { stem?, helper?, onWrong?, solution? }`（支持 `kind: 'image'` 本地内嵌 `data:image`、`kind: 'component'` 自定义 React/SVG、`kind: 'model'` 本地沙盒模型、`kind: 'quiz'` 参数化矢量图等；`stem/helper` 严禁泄密答案，高难题可用 `onWrong` 点错弹引导图）。
 3. **`src/Trial.tsx`**：
    - 将新课 ID 注册进 `groups` 白名单（**不注册首页绝对不显示！**）；
    - 更新 `aliases`、`hotKeys`、`pick` 默认起点、品牌名、副标题与搜索占位词；保留目录底部的 `<BackupPanel/>`；

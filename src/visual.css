@@ -9,6 +9,12 @@
 .trial .visual-panel:not(.expanded) .prism,.trial input[type=range]{touch-action:pan-y}
 .trial .expanded .prism{touch-action:none}
 [data-figure]{margin:10px 0}
+.fig-card{border-radius:14px;padding:8px 10px 6px;border:1px solid #d7e7e0;background:#f7fbf9}
+.fig-guide{border-color:#d8cdf2;background:#f7f4fe}
+.fig-tag{display:block;font-size:12.5px;font-weight:600;color:#146452;margin-bottom:2px}
+.fig-guide .fig-tag{color:#5e4299}
+.visual-panel>svg.quiz-fig{display:block;width:100%;max-width:520px;height:auto;max-height:290px;margin:auto}
+.trial .expanded svg.quiz-fig{max-width:960px;max-height:78dvh;width:100%;height:auto}
 .citation{display:block;overflow-wrap:anywhere}
 .backup{margin:12px 0}
 .backup p{font-size:14px;line-height:1.55}

@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type ComponentType,type ReactNode} from 'react'
 import {Live,type Model} from './Live'
+import {QuizFigure,type QuizFigureId,type QuizFigureParams} from './QuizFigures'
 import './visual.css'
 
 export type Source={title?:string; chapter?:string; page?:string|number; question?:string|number}
@@ -10,7 +11,8 @@ export type FigureSpec =
  | {kind:'model';id:Model}
  | {kind:'fraction';parts:number}
  | {kind:'groups';total:number;group:number;subset:number;label:string;subsetLabel:string}
-export type QuestionFigures={stem?:FigureSpec;helper?:FigureSpec;solution?:FigureSpec}
+ | {kind:'quiz';id:QuizFigureId;params?:QuizFigureParams}
+export type QuestionFigures={stem?:FigureSpec;helper?:FigureSpec;onWrong?:FigureSpec;solution?:FigureSpec}
 export function Citation({source}:{source?:Source}){
  if(!source)return null
  const {title,chapter,page,question}=source
@@ -63,16 +65,24 @@ function Graphic({spec}:{spec:FigureSpec}){
   <rect x="31" y="81" width="258" height="42" rx="8" fill="#fff"/>
   <text x="44" y="108" fill="#194f43">其中{spec.subsetLabel} {spec.subset} 人</text>
  </svg>
+ case 'quiz':return <QuizFigure id={spec.id} params={spec.params}/>
  }
 }
-export function QuestionArt({figures,answered}:{figures?:QuestionFigures;answered:boolean}){
+export function QuestionArt({figures,answered,wrong=false}:{figures?:QuestionFigures;answered:boolean;wrong?:boolean}){
  const [open,toggle]=useState(false)
+ const [guided,setGuided]=useState(false)
+ useEffect(()=>{
+  if(wrong)setGuided(true)
+  else if(!answered)setGuided(false)
+ },[wrong,answered])
  if(!figures)return null
- const {stem,helper,solution}=figures
+ const {stem,helper,onWrong,solution}=figures
+ const showGuide=!!onWrong&&(wrong||guided)
  return <>
-  {stem&&<div data-figure="stem"><Enlarge><Graphic spec={stem}/></Enlarge></div>}
+  {stem&&<div data-figure="stem" className={stem.kind==='quiz'?'fig-card fig-stem':undefined}>{stem.kind==='quiz'&&<small className="fig-tag">题意示意图</small>}<Enlarge><Graphic spec={stem}/></Enlarge></div>}
   {helper&&<div data-figure="helper"><button type="button" aria-expanded={open} onClick={()=>toggle(!open)}>{open?'收起辅助图':'展开辅助图'}</button>
     {open&&<Enlarge><Graphic spec={helper}/></Enlarge>}</div>}
+  {showGuide&&<div data-figure="onWrong" className="fig-card fig-guide"><small className="fig-tag">{wrong?'错因引导解析图 · 看清关键关系后再选一次':'错因引导解析图'}</small><Enlarge><Graphic spec={onWrong}/></Enlarge></div>}
   {answered&&solution&&<div data-figure="solution"><small>解析图</small><Enlarge><Graphic spec={solution}/></Enlarge></div>}
  </>
 }

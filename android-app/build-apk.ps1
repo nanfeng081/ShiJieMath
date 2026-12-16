@@ -4,14 +4,15 @@
   [string]$SdkRoot = '',
   [string]$Keystore = (Join-Path $PSScriptRoot 'shijie.keystore'),
   [string]$KeyAlias = 'shijie',
+  [switch]$PromptPasswords,
   [switch]$CheckBuildOnly
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $app = $PSScriptRoot
 if (!(Test-Path -LiteralPath $HtmlPath -PathType Leaf)) { throw '未找到离线 HTML，请先运行 node offline.mjs --first' }
-if (!$CheckBuildOnly -and (!(Test-Path -LiteralPath $Keystore -PathType Leaf) -or !$env:SHIJIE_KEYSTORE_PASS)) {
-  throw '需提供已有密钥和 SHIJIE_KEYSTORE_PASS 环境变量。请勿将密钥加入发布包。'
+if (!$CheckBuildOnly -and (!(Test-Path -LiteralPath $Keystore -PathType Leaf) -or (!$PromptPasswords -and !$env:SHIJIE_KEYSTORE_PASS))) {
+  throw '需提供已有密钥，并使用 -PromptPasswords 或提供 SHIJIE_KEYSTORE_PASS。'
 }
 $build = Join-Path $app ('build\' + [guid]::NewGuid().ToString())
 # 自动探测 Android SDK 目录
@@ -81,9 +82,31 @@ if ($CheckBuildOnly) {
 }
 $requestedOutput = $OutApk
 $OutApk = Join-Path $build 'signed.apk'
-# 密码只经环境传递。禁止在缺失正式密钥时隐式换签。
-& (Join-Path $bt 'apksigner.bat') sign --ks $Keystore --ks-key-alias $KeyAlias --ks-pass env:SHIJIE_KEYSTORE_PASS --key-pass env:SHIJIE_KEYSTORE_PASS --v4-signing-enabled false --out $OutApk $alignedApk
-if ($LASTEXITCODE -ne 0) { throw '签名失败' }
+# 交互模式只在签名进程运行期间设置口令，退出时恢复原环境。
+$storeBefore = $env:SHIJIE_KEYSTORE_PASS
+$keyBefore = $env:SHIJIE_KEY_PASS
+$storeInput = $keyInput = $null
+try {
+  if ($PromptPasswords) {
+    $storeInput = Read-Host '密钥库口令 (storepass)' -AsSecureString
+    if (!$storeInput.Length) { throw '未输入密钥库口令，已取消。' }
+    $keyInput = Read-Host '别名对应的私钥口令 (keypass)，相同也请再输入一次' -AsSecureString
+    if (!$keyInput.Length) { throw '未输入私钥口令，已取消。' }
+    $env:SHIJIE_KEYSTORE_PASS = [Net.NetworkCredential]::new('', $storeInput).Password
+    $env:SHIJIE_KEY_PASS = [Net.NetworkCredential]::new('', $keyInput).Password
+  }
+  # 兼容原有单口令的非交互构建。
+  $keySource = if ($env:SHIJIE_KEY_PASS) { 'env:SHIJIE_KEY_PASS' } else { 'env:SHIJIE_KEYSTORE_PASS' }
+  & (Join-Path $bt 'apksigner.bat') sign --ks $Keystore --ks-key-alias $KeyAlias --ks-pass env:SHIJIE_KEYSTORE_PASS --key-pass $keySource --v4-signing-enabled false --out $OutApk $alignedApk
+  if ($LASTEXITCODE -ne 0) { throw '签名失败' }
+} finally {
+  if ($PromptPasswords) {
+    $env:SHIJIE_KEYSTORE_PASS = $storeBefore
+    $env:SHIJIE_KEY_PASS = $keyBefore
+  }
+  if ($storeInput) { $storeInput.Dispose() }
+  if ($keyInput) { $keyInput.Dispose() }
+}
 # 10. Verify APK signature, permissions, badging, and byte-exact HTML payload
 & (Join-Path $bt 'apksigner.bat') verify --verbose --print-certs $OutApk | Select-String "Verified using|certificate SHA-256"
 if ($LASTEXITCODE -ne 0) { throw "apksigner verify failed" }

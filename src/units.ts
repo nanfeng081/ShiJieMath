@@ -1,6 +1,6 @@
-import type {References} from './Visual'
+import type {References,QuestionFigures} from './Visual'
 // step = [heading, explanation]. Exam marks are for the specified question only.
-export type Unit=References & {stage:number;name:string;book:string;exam:string;aim:string;steps:string[][];ask:string;answer:string;back?:string;range?:number[]}
+export type Unit=References & {figures?:QuestionFigures;stage:number;name:string;book:string;exam:string;aim:string;steps:string[][];ask:string;answer:string;back?:string;range?:number[]}
 export const units:Record<string,Unit>={
 factor:{stage:0,name:'把式子看成正方形',book:'必修一 · 第 2 章／初中衔接',exam:'2024 第 3 题 · 整题 5 分',aim:'认出平方，解出未知数。还要会把向量垂直写成方程。',range:[-1,5,1,4],steps:[
 ['先想边长','边长为 x 的正方形，横、竖各减 2。先把 x 调到 5，再调到 2。剩下的小正方形什么时候消失？'],
@@ -85,7 +85,7 @@ twice:{stage:2,name:'余弦定理 · 先补边，再换角',book:'必修二 6.4.
 ['先用条件补齐三条边','AB 和 BC 夹着 B，所以能先算对边 AC。点“原题角度”，观察余弦这一项从两个平方之和中减掉多少。'],
 ['接下来把视线移到 A','现在三边已经齐了。要找 A 的余弦，把它对面的 BC 的平方单独减掉，分母乘的是 A 两侧的边。图中高亮会跟着目标角换位置。']],
 ask:'在 △ABC 中，AB=3，BC=2√3，cos B=√3/3。求 cos A。',answer:'cos A=1/3。第一步算出的 AC=3 是长度，最后的余弦是一个比值。'},
-addition:{stage:3,name:'和差角 · 为什么一个加号会变成减号',book:'必修一 5.5 · 三角恒等变换',exam:'2024 第 4 题 · 5 分',aim:'看到 cos(α+β) 和 cos(α−β) 同时出现，从同一对乘积入手。',back:'trig',steps:[
+addition:{figures:{onWrong:{kind:'quiz',id:'unitAddition'}},stage:3,name:'和差角 · 为什么一个加号会变成减号',book:'必修一 5.5 · 三角恒等变换',exam:'2024 第 4 题 · 5 分',aim:'看到 cos(α+β) 和 cos(α−β) 同时出现，从同一对乘积入手。',back:'trig',steps:[
 ['用两支单位向量量角','两支长度为 1 的箭头从原点出发，方向角是 α 和 β。它们的数量积就是夹角的余弦。用横、纵坐标相乘再相加，就能算出同一个数。'],
 ['把蓝色箭头翻到横轴另一边','把 β 换成 −β，横坐标不变，纵坐标变号。两箭头方向之差从 α−β 变成 α+β，所以纵坐标乘积前变成减号。'],
 ['看见正切乘积，先找公因子','把 cos α cos β 看成一份。因为 tan 是正弦除以余弦，tan α tan β=2 就表示 sin α sin β 是两份。此时一个余弦是 1−2 份，另一个是 1+2 份。']],
@@ -95,7 +95,7 @@ area:{stage:3,name:'正弦定理 · 角度和面积怎样定边长',book:'必修
 ['同一个面积可以写三次','用 a 作底，另一边 b 在垂直方向的高度是 b sin C。因此面积 S=ab sin C/2。轮流换底，2S 也等于 bc sin A 和 ca sin B。三式同除以 abc 再取倒数，就得到正弦定理。'],
 ['把比例用在题目里','令三个比值都等于 k，边长就是 k 乘以对应角的正弦。因为 sin C 已知，要求 c，只需算出正数 k。试着只改 R，让 c 变为 2√2。']],
 ask:'沿用 2024 第 15 题首问，B=60°、C=45°。若三角形面积为 3+√3，求 c。',answer:'k=4，c=k sin45°=2√2。核对图中 R=2 时的结果。'},
-even:{stage:3,name:'正弦图像 · 先用对称性筛相位',book:'必修一 5.4、5.6 · 对称与平移',exam:'2026 第 13 题第 1 空 · 2 分',aim:'用左右对称和起点附近的上升方向，判断波峰还是波谷。',back:'wave',steps:[
+even:{figures:{onWrong:{kind:'quiz',id:'unitEven'}},stage:3,name:'正弦图像 · 先用对称性筛相位',book:'必修一 5.4、5.6 · 对称与平移',exam:'2026 第 13 题第 1 空 · 2 分',aim:'用左右对称和起点附近的上升方向，判断波峰还是波谷。',back:'wave',steps:[
 ['左右一样高，才是偶函数','函数 f(x)=2sin(ax+θ) 中，θ 决定 x=0 时从哪里起步。偶函数要求 f(x)=f(−x)。拖动 θ，看横轴上左右等距的两个点高度是否一致。'],
 ['哪两种起点能左右对称？','把 f(x) 和 f(−x) 用和差角公式展开并相减，得到 4cosθ sin(ax)。题中要求严格递增，所以 a 不可能为 0。要对所有 x 都相等，只能 cosθ=0。'],
 ['再用递增排除一种','在 0≤θ<2π 中只剩 π/2 和 3π/2。把两种都试一遍。若从最高处起步，向右就会下降；从最低处起步，才可能在右边上升。']],

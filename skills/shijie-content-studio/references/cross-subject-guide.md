@@ -1,10 +1,10 @@
-# 拾阶跨学科二次开发指南（v2027.3.0 · 零基础 AI 辅助版）
+# 拾阶跨学科二次开发指南（v2027.4.0 · 零基础 AI 辅助版）
 
-> 本文基于 **拾阶数学（ShiJieMath v2027.3.0）** 实际开源源码与完整工程链路编写，面向希望借助 AI（Codex / Antigravity / Claude Code / Gemini / DeepSeek 等）将本项目改造成**物理、化学、历史、政治、地理等任意学科**离线学习软件的创作者。
+> 本文基于 **拾阶数学（ShiJieMath v2027.4.0）** 实际开源源码与完整工程链路编写，面向希望借助 AI（Codex / Antigravity / Claude Code / Gemini / DeepSeek 等）将本项目改造成**物理、化学、历史、政治、地理等任意学科**离线学习软件的创作者。
 >
 > **核心原则**：先确认前置环境（**Node.js >= 26.13.0**）与本学科特点，先跑通 **1 个最小知识点**（可先直接打开参考成品 [物理《牛顿第二定律》](../examples/physics-newton2/demo-physics-newton2.html) 与 [历史《商鞅变法》](../examples/history-shangyang/demo-history-shangyang.html)），验证无误后再按模块每批 3～5 节扩充，切忌让 AI 一次性重写整套工程。
 >
-> **提示**：下文第一章总结的 5+1 处历史跨学科坑点修复，以及自测题独立图形、移动端全屏缩放、学科作用域进度隔离与 JSON 备份、可选来源标注、助教配置化，**均已直接内置在 v2027.3.0 主仓与 Creator Kit 中**，开箱即用。
+> **提示**：下文第一章总结的 5+1 处历史跨学科坑点修复，以及自测题分层独立图形（含 `figures.onWrong` 错答引导解析图）、移动端全屏缩放、学科作用域进度隔离与 JSON 备份、可选来源标注、助教配置化，**均已直接内置在 v2027.4.0 主仓与 Creator Kit 中**，开箱即用。
 
 ---
 
@@ -102,11 +102,12 @@ export type FigureSpec =
   | { kind: 'model'; id: Model }                         // 本地沙盒 iframe（src/Live.tsx）
   | { kind: 'fraction'; parts: number }                  // 参数化分数条
   | { kind: 'groups'; total: number; group: number; subset: number; label: string; subsetLabel: string }
-export type QuestionFigures = { stem?: FigureSpec; helper?: FigureSpec; solution?: FigureSpec }
+  | { kind: 'quiz'; id: QuizFigureId; params?: Record<string, number | string> } // 参数化纯矢量自测图
+export type QuestionFigures = { stem?: FigureSpec; helper?: FigureSpec; onWrong?: FigureSpec; solution?: FigureSpec }
 
 // src/foundations.ts
 type Lesson = References & {
-  figures?: QuestionFigures // 自测独立图形（stem 题干图 / helper 按需展开辅助图 / solution 作答后解析图）
+  figures?: QuestionFigures // 自测独立图形（stem 题干图 / helper 辅助图 / onWrong 选错引导解析图 / solution 作答后解析图）
   stage: 0 | 1 | 2 | 3 | 4 // 所属学习阶段索引（对应 bands 数组 0~4）
   name: string             // 课程标题（首页卡片与详情页大标题）
   aim: string              // 一句话学习目标（首页副标题与搜索摘要）
@@ -137,7 +138,7 @@ type Lesson = References & {
 }
 ```
 
-此外，v2027.3.0 还将以下 3 项跨学科高频配置独立成了单一配置文件，改学科无需到处翻代码：
+此外，v2027.4.0 还将以下 3 项跨学科高频配置独立成了单一配置文件，改学科无需到处翻代码：
 - **学科存储隔离与备份（`src/storage.ts` + `src/backup.ts` + `src/BackupPanel.tsx`）**：只需把 `src/storage.ts` 的 `export const scope = { subject: 'math', course: 'anhui-2027' }` 改为你的学科与课程标识（例如 `{ subject: 'physics', course: 'newton2-demo' }`），全站 `localStorage` 前缀（`shijie/<subject>/<course>/`）、IndexedDB 库名以及目录底部「备份与恢复学习进度」JSON（格式 `shijie-progress`、`version: 1`，上限 4 MiB）会自动隔离并拒绝跨学科导入；原版 `math / anhui-2027` 保持 100% 向下兼容。
 - **换数复习题第 4 项参数联动（`src/recallData.ts` + `src/Recall.tsx`）**：元组为 `[ask, answer, why, meta?]`，可选第 4 项可传入 `{ source?, questionSource?, solutionSource?, figures? }`，将当轮参数直接传给当轮 `figures`，未配置时不继承普通自测图。`Recall` 以 `id + round` 隔离每轮输入与解析状态。
 - **助教角色集中配置（`src/mascotConfig.ts`）**：集中管理 `personas`、`byLesson`、`byStage`、`stageHints` 及 4 套表情（`idle` / `think` / `happy` / `sad`），`byLesson[id]` 优先于 `byStage[stage]`。
@@ -152,7 +153,7 @@ type Lesson = References & {
    - `aliases` & `hotKeys`（`src/Trial.tsx` 第 23–61 行）：首页搜索框的同义词索引和快捷推荐词芯片。
    - **渲染分发（`src/Trial.tsx` 第 192 行）**：点击某条目 `active` 后，按顺序判断：
      `foundations[active]`（走 `<Foundation>`） → `active === 'normal'` → `units[active]`（走 `<Focus>`） → `mods[active]`（走 `<Live>`）。
-3. **本地进度存储隔离与备份机制（v2027.3.0 统一由 `src/storage.ts` 托管）**：
+3. **本地进度存储隔离与备份机制（v2027.4.0 统一由 `src/storage.ts` 托管）**：
    - 不必再手动去 5 个文件里查找替换 `localStorage` 与 `openDB` 字符串！只需修改 `src/storage.ts` 第 2 行：
      ```ts
      export const scope = { subject: 'history', course: 'shangyang-demo' }
@@ -163,7 +164,7 @@ type Lesson = References & {
 
 ## 四、已内置的“5 处最小解耦补丁”与跨学科改皮清单
 
-> **好消息**：以下 5 处补丁已全部合并进 **v2027.3.0 主仓与 Creator Kit**，无需重复手工打补丁（若你基于更早版本二次开发，可照此核对）。
+> **好消息**：以下 5 处补丁已全部合并进 **v2027.4.0 主仓与 Creator Kit**，无需重复手工打补丁（若你基于更早版本二次开发，可照此核对）。
 
 ### 补丁 1：修复 `offline.mjs` 的 `</body>` 替换顺序（必改！否则开源版直接白屏）
 打开 `offline.mjs` 第 47–51 行，把 `.replace('</body>', ...)` 挪到 `.replace(/<script.*<\/script>/, ...)` **之前**：
@@ -231,9 +232,10 @@ export function Text({ text }: { text?: string }) {
 
 ### 1. 什么情况下需要给自测题增加图形？（及防泄密、防参数错配）
 - **按教学价值决定，不为凑数画图**：当图形能直观呈现情景条件（如物理滑块受力、统计列联表范围、几何空间位置、文科古文断句/主体关系），或能在作答后一图点破错因时，再配置 `figures`；文字本身已经极清晰的概念辨析题不必硬塞多余的 `stem` 装饰图。
-- **三槽位严格分权、防提前泄密**：
-  - `figures.stem`（题干后默认展示）：只画**题设情景**，严禁标出待求量或答案结论；
+- **四槽位严格分权、按难度分层且防提前泄密**（参考主仓 `v2027.4.0` 的 80 分分层示范：精选 24 节基础课 + 2 节进阶课 + 120 道换数联动）：
+  - `figures.stem`（题干后默认展示，适合低中档基础题如 80 分以下）：只画**题设情景**，严禁标出待求量或答案结论；
   - `figures.helper`（学生主动点击「展开辅助图」）：只给**审题抓手、范围圈定或概念对照提示**，严禁提前泄密正确选项；
+  - `figures.onWrong`（默认隐藏，**仅在学生选错或填错后立即弹出**，适合高难度题如 80 分及以上）：让学生先独立审题，点错后再一图点破关键转折关系，并允许学生看懂后直接重选正确答案；
   - `figures.solution`（仅在学生首次有效作答后才挂载）：放心展示完整解析步骤、数值推演与错因对比。
 - **绝不直接复用参数不一致的讲解图**：主仓 `QuestionArt` 默认在未配置 `figures` 时**不会回退**到讲解图或真题图，防止把“讲解用 200 人、自测用 30 人”的错位图误贴给学生。换数复习题若需配图，必须用 `src/recallData.ts` 第 4 项传入**当轮精确参数**（参考 [physics-newton2/source-edits.md](../examples/physics-newton2/source-edits.md)）。
 
@@ -307,7 +309,7 @@ AI 读完数学主仓后，往往会有惯性去画坐标轴、写换数公式�
 2. 本次只走 `src/foundations.ts` + `src/Foundation.tsx` + `src/Trial.tsx` 这条主线，不要去改旧的 `units.ts` 或 `content.ts`。
 3. 所有中文文本里如果出现美元符号 $（非数学公式），必须避免单个 $ 破坏 KaTeX 解析。
 
-【第一步：确认环境与学科隔离（v2027.3 已内置 5 处解耦补丁）】
+【第一步：确认环境与学科隔离（v2027.4 已内置 5 处解耦补丁）】
 1. 运行 `node scripts/check-env.mjs`，确认 Node.js >= 26.13.0 与依赖就绪。
 2. 修改 `src/storage.ts` 中的 `scope = { subject: '<学科英文>', course: '<课程英文>' }`，隔离本地进度与 JSON 备份。
 
@@ -320,7 +322,7 @@ AI 读完数学主仓后，往往会有惯性去画坐标轴、写换数公式�
 >>>
 
 请完成以下修改：
-1. 在 `src/foundations.ts` 新增该 ID 的完整 `Lesson` 对象（含可选 `source/questionSource/solutionSource` 来源标注；按需配置自测 `figures.stem/helper/solution`，注意 `stem/helper` 绝不提前泄密答案，且不复用参数不一致的讲解图；options 与 feedback 长度一致，文科用 4 选项）。
+1. 在 `src/foundations.ts` 新增该 ID 的完整 `Lesson` 对象（含可选 `source/questionSource/solutionSource` 来源标注；按需配置自测 `figures.stem/helper/onWrong/solution`，低中档题可用无剧透 `stem`，高难题可用点错弹出 `onWrong`，且不复用参数不一致的讲解图；options 与 feedback 长度一致，文科用 4 选项）。
 2. 在 `src/Trial.tsx` 的 `groups[0]` 顶部新增分类并注册该 ID，同步加入 `aliases`、`hotKeys` 与默认 `pick`，保留目录底部 `<BackupPanel/>`。
 3. 在 `src/BasicVisual.tsx` 为该 ID 编写贴合学科特点的手机竖屏 SVG 互动图示（文科用时间轴/因果链/对比卡，严禁套用数学坐标系或椭圆；`Foundation` 已自动用 `<Enlarge>` 包裹支持全屏缩放）。
 4. 在 `src/ExamWalkthrough.tsx` 为该 ID 补充完整原题卡、关键词标签与分步图解。
@@ -360,7 +362,7 @@ AI 读完数学主仓后，往往会有惯性去画坐标轴、写换数公式�
 
 ## 七、完整跨学科复刻示例（物理 + 历史，含离线 HTML 成品）
 
-在 v2027.3.0 中，我们已在 `examples/` 目录内提供**两套完整跑通的理科与文科复刻参考案例**（均基于新版工程实际构建并通过 390×844 与 1366×844 断网实测）：
+在 v2027.4.0 中，我们已在 `examples/` 目录内提供**两套完整跑通的理科与文科复刻参考案例**（均基于新版工程实际构建并通过 390×844 与 1366×844 断网实测）：
 
 1. **理科标杆：[物理 · 牛顿第二定律](../examples/physics-newton2/)**
    - 包含精炼输入资料 `source-material.md`、结构化样本 `lesson-sample.json`、完整源码修改示范 `source-edits.md` 与可直接断网双击打开的 [demo-physics-newton2.html](../examples/physics-newton2/demo-physics-newton2.html)；

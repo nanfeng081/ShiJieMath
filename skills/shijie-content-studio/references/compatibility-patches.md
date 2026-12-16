@@ -1,4 +1,4 @@
-# 主仓已内置的工程修复与通用教学能力清单（v2027.3.0）
+# 主仓已内置的工程修复与通用教学能力清单（v2027.4.0）
 
 本仓库 `main` 分支已完整内置以下 **跨学科兼容基础（5+1）**、**工程化修复** 与 **5 项通用教学能力**，在 100% 兼容原版高中数学 70 节基础课、27 节进阶课与全部 3D/SVG 互动的同时，支持零补丁直接改造成物理、化学、历史、政治、地理等任意学科。
 
@@ -26,7 +26,7 @@
 
 ## 三、阶段二新增 5 项通用教学能力
 
-1. **自测题独立图形（`src/Visual.tsx` `QuestionFigures` + `QuestionArt`）**：支持 `figures.stem / helper / solution` 三槽位与 `image / component / model / fraction / groups` 五类规范；默认不回退到讲解图或真题图；`src/recallData.ts` 可选第 4 项支持将当轮参数传给当轮图形。
+1. **自测题分层独立图形（`src/Visual.tsx` `QuestionFigures` + `QuestionArt` + `src/QuizFigures.tsx`）**：支持 `figures.stem / helper / onWrong / solution` 四槽位（含 `v2027.4.0` 新增高难题点错弹出 `onWrong` 错因引导解析图与 80 分分层示范：24 节基础课 + 2 节进阶课 + 120 道换数联动）与 `image / component / model / fraction / groups / quiz` 六类规范；默认不回退到讲解图或真题图；`src/recallData.ts` 可选第 4 项支持将当轮参数传给当轮图形。
 2. **移动端图形全屏放大与状态保留（`src/Visual.tsx` `<Enlarge>`）**：页内全屏保留原组件实例、状态与滑块进度；非全屏下兼容页面纵滚与滑块横拖，全屏内可自由交互，支持 `Esc` 与 Android 返回键优先收起。
 3. **本地进度 JSON 备份与学科隔离（`src/storage.ts` + `src/backup.ts` + `src/BackupPanel.tsx`）**：仅改 `scope.subject` / `scope.course` 即可隔离 `localStorage` 与 IndexedDB（保留 `math / anhui-2027` 向下兼容）；支持 `shijie-progress` v1（≤ 4 MiB）零联网导入导出与严格作用域校验。
 4. **可选来源标注（`References` + `<Citation>`）**：支持 `source`、`questionSource`、`solutionSource`（`title / chapter / page / question`）。

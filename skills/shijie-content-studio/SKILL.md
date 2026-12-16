@@ -8,7 +8,7 @@ description: >-
   React adaptation workflow or the data-driven JSON course-pack specification.
 ---
 
-# 拾阶内容工坊（ShiJie Content Studio · v2027.3.0）
+# 拾阶内容工坊（ShiJie Content Studio · v2027.4.0）
 
 将《拾阶数学（ShiJieMath）》的真实制作方法论、工程规范与跨学科实测经验，沉淀为一套**可直接喂给任意 AI（DeepSeek / GPT / Gemini / Claude / Codex / Antigravity）的开源 Skills 与工作流模板**。
 
@@ -18,7 +18,7 @@ description: >-
 
 ---
 
-## 一、工程前置与工具链规范（v2027.3.0 实装）
+## 一、工程前置与工具链规范（v2027.4.0 实装）
 
 | 能力 / 命令 | 实际要求与说明 |
 | :--- | :--- |
@@ -32,13 +32,15 @@ description: >-
 
 ---
 
-## 二、v2027.3.0 实装的 5 项通用教学能力（严格以源码为准）
+## 二、v2027.4.0 实装的 5 项通用教学能力（严格以源码为准）
 
-1. **自测题独立图形（`src/Visual.tsx` 的 `QuestionFigures`）**：
-   - `figures.stem`：题干后默认展示（仅放题设情景，严禁提前泄密答案）；
+1. **自测题独立图形与 80 分分层配图（`src/Visual.tsx` 的 `QuestionFigures` + `src/QuizFigures.tsx`）**：
+   - `figures.stem`：题干后默认展示（适合 80 分以下基础/中档题把抽象题设具象化，严禁提前泄密答案）；
    - `figures.helper`：默认折叠，学生主动点击「展开辅助图 / 收起辅助图」后显示；
+   - `figures.onWrong`（`v2027.4.0` 新增）：默认隐藏、保留独立审题空间，**仅当学生选错选项或填错答案后立即弹出错因引导解析图**（适合 80 分及以上较难题，帮助看清关键转折关系后继续重选正解）；
    - `figures.solution`：仅在学生**首次有效作答后**才挂载显示；未配置时**绝不回退**到原理图或真题图。
-   - `FigureSpec` 支持本地内嵌图片 `kind: 'image'`（`data:image/png|webp|jpeg|gif|svg+xml`）、React 组件 `kind: 'component'`（`render` 可返回 SVG 或动态互动）、本地沙盒模型 `kind: 'model'`（`src/Live.tsx`：`area` / `angle` / `wave` / `slope` / `ellipse`），以及参数化内置图 `fraction` / `groups`。
+   - `FigureSpec` 支持本地内嵌图片 `kind: 'image'`（`data:image/png|webp|jpeg|gif|svg+xml`）、React 组件 `kind: 'component'`（`render` 可返回 SVG 或动态互动）、本地沙盒模型 `kind: 'model'`（`src/Live.tsx`：`area` / `angle` / `wave` / `slope` / `ellipse`）、参数化矢量自测图 `kind: 'quiz'`（`src/QuizFigures.tsx`，纯字面量配置，兼容静态解析脚本），以及内置图 `fraction` / `groups`。
+   - **主仓 80 分分层示范（`v2027.4.0`）**：`src/foundations.ts` 已精选 **24 节经典基础课**（15 节 80 分以下默认无剧透 `stem` + 9 节 80 分以上点错弹 `onWrong`）、`src/units.ts` 精选 **2 节 80 分以上进阶 Focus 课**（点错弹 `onWrong`），并同步联动 `src/recallData.ts` **120 道换数复习变式题**（共 130 道含图换数变式），所有图形支持 `<Enlarge>` 全屏缩放。
    - **换数变式联动（`src/recallData.ts`）**：旧元组前三项 `[ask, answer, why]` 保持不变，可选**第 4 项**传入 `{ source?, questionSource?, solutionSource?, figures? }`，将当轮参数直接传给当轮图形；未配置时不继承普通自测图。`src/Recall.tsx` 以 `id + round` 隔离每轮输入与解析状态。
 2. **移动端图形全屏放大与状态保留（`src/Visual.tsx` 的 `<Enlarge>`）**：
    - 页内全屏保持原组件实例不卸载，放大/退出后滑块数值、视角与学生作答状态完整保留；
@@ -59,7 +61,7 @@ description: >-
 
 1. **何时给自测题配图（及防泄密与防参数错配）**：
    - 仅当图形能显著降低读题门槛（如受力图、几何条件、表格人群范围、史料关键词拆解）或帮助作答后理解错因时才配图，不为凑数堆砌装饰图；
-   - `stem` 与 `helper` **绝不可泄露答案或挂载带答案结论的组件**，答案图一律放进 `solution`；
+   - `stem` 与 `helper` **绝不可泄露答案或挂载带答案结论的组件**；高难度题推荐用 `onWrong` 在学生点错后弹出引导解析图助其自行重选正解，完整答案图一律放进 `solution`；
    - **绝不直接复用参数不一致的讲解图或真题图**给自测/换数题——换数题若需配图，必须通过 `recallData.ts` 第 4 项传入当轮精确参数。
 2. **如何选择符合学科特点的交互方式**：
    - 先问“这门课最难卡壳的认知动作是什么”，再定交互：数理化侧重变量联动（滑块、矢量箭头、平衡/曲线变化），史政地侧重时空脉络、因果链、多主体视角或制度/区域对比，语文/英语侧重文本结构与语境辨析。
@@ -79,7 +81,7 @@ description: >-
 
 | 文档 / 脚本 / 示例 | 用途 | 适用阶段 |
 | :--- | :--- | :--- |
-| [references/multi-ai-workflow.md](./references/multi-ai-workflow.md) | 完整 6 阶段多 AI 接力实战路线（含 v2027.3 工具链与创作方法论） | 立项与全流程规划 |
+| [references/multi-ai-workflow.md](./references/multi-ai-workflow.md) | 完整 6 阶段多 AI 接力实战路线（含 v2027.4 工具链、80 分分层配图与创作方法论） | 立项与全流程规划 |
 | [references/prompt-templates.md](./references/prompt-templates.md) | 可直接复制给各 AI 的 6 阶段与路线 A 速通提示词模板 | 实际动手产出 |
 | [references/cross-subject-guide.md](./references/cross-subject-guide.md) | **跨学科二次开发指南（架构解析、内置兼容性、6 大创作方法论、物化史政地 5 科方案与模板 A/B）** | 改造成物理/化学/历史/政治/地理 |
 | [references/compatibility-patches.md](./references/compatibility-patches.md) | 主仓已内置的工程修复与 5 项通用教学能力清单 | 核对工程能力边界 |

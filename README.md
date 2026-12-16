@@ -1,34 +1,35 @@
-# 拾阶数学（ShiJieMath）｜2027 安徽高考离线互动高中数学教材（v2027.3.0）
+# 拾阶数学（ShiJieMath）｜2027 安徽高考离线互动高中数学教材（v2027.4.0）
 
 > 一本**会讲解、能动手拖动探索、纯离线零广告、手机竖屏友好**的高中数学分层互动教材，面向 2027 年安徽高考（新课标Ⅰ卷），覆盖 **0 → 120 分** 五段阶梯学习路线；同时开源完整的跨学科离线教材创作套件，支持复刻物理、化学、历史、政治、地理等任意学科。
 
 ---
 
-## 📥 快速下载与使用入口（v2027.3）
+## 📥 快速下载与使用入口（v2027.4）
 
 🌐 **不想下载，立刻在浏览器试学数学？** 直接打开 **[在线互动网页版（GitHub Pages）](https://nanfeng081.github.io/ShiJieMath/)**。
 
-| 资源分类 | 直接下载 / 访问入口（v2027.3） | 适合做什么 |
+| 资源分类 | 直接下载 / 访问入口（v2027.4） | 适合做什么 |
 | :--- | :--- | :--- |
-| **📱 APK（安卓安装包）** | [直接下载 `ShiJieMath-v2027.1.apk`（原签名稳定版）](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.3/ShiJieMath-v2027.1.apk) | **安卓手机直接使用数学教材**：零联网零权限、无地址栏全屏、本地保存学习进度（暂沿用原签名稳定版 `v2027.1` 保障老用户无痛覆盖安装，待本地正式签名后补传 `v2027.3` APK） |
-| **🌐 离线 HTML** | [直接下载 `ShiJieMath-2027-Anhui-Full.html`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.3/ShiJieMath-2027-Anhui-Full.html) | **浏览器直接使用数学教材**：电脑/手机断网双击即学，内置 v2027.3 全部新能力与目录底部本地 JSON 进度备份与恢复 |
-| **📦 Creator Kit** | [直接下载 `ShiJie-Creator-Kit.zip`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.3/ShiJie-Creator-Kit.zip) | **完整工程源码及创作工具，适合直接交给 AI 制作新教材**：解压后放进教材与真题，交给 Codex / Antigravity / Claude Code / Cursor 等任意 AI 即可自动构建新学科 |
-| **🧰 Dev Resources** | [直接下载 `ShiJie-Dev-Resources.zip`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.3/ShiJie-Dev-Resources.zip)（或浏览 [`skills/shijie-content-studio/`](skills/shijie-content-studio/)） | **独立 Skills、工作流及开发参考资料，适合按需借鉴和自由创作**：含完整方法论、提示词模板、资料模板、校验脚本与物理/历史复刻示例 |
-| **📖 中文教程** | [直接下载 `ShiJie-Creator-Tutorial.md`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.3/ShiJie-Creator-Tutorial.md) · [在线阅读](creator/拾阶跨学科创作套件使用教程.md) | **帮助用户了解各资源的使用方式**：零基础 4 步上手指南、环境说明与常见问题速查 |
+| **📱 APK（安卓安装包）** | [直接下载 `ShiJieMath-v2027.4.apk`（原签名新版）](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJieMath-v2027.4.apk) | **安卓手机直接使用数学教材**：零联网零权限、无地址栏全屏、本地保存学习进度，内置 `v2027.4` 全部自测分层教学图形，使用原签名支持老用户无痛覆盖升级 |
+| **🌐 离线 HTML** | [直接下载 `ShiJieMath-2027-Anhui-Full.html`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJieMath-2027-Anhui-Full.html) | **浏览器直接使用数学教材**：电脑/手机断网双击即学，内置 `v2027.4` 全部新能力、自测分层教学图形与目录底部本地 JSON 进度备份与恢复 |
+| **📦 Creator Kit** | [直接下载 `ShiJie-Creator-Kit.zip`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Creator-Kit.zip) | **完整工程源码及创作工具，适合直接交给 AI 制作新教材**：解压后放进教材与真题，交给 Codex / Antigravity / Claude Code / Cursor 等任意 AI 即可自动构建新学科 |
+| **🧰 Dev Resources** | [直接下载 `ShiJie-Dev-Resources.zip`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Dev-Resources.zip)（或浏览 [`skills/shijie-content-studio/`](skills/shijie-content-studio/)） | **独立 Skills、工作流及开发参考资料，适合按需借鉴和自由创作**：含完整方法论、提示词模板、资料模板、校验脚本与物理/历史复刻示例 |
+| **📖 中文教程** | [直接下载 `ShiJie-Creator-Tutorial.md`](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Creator-Tutorial.md) · [在线阅读](creator/拾阶跨学科创作套件使用教程.md) | **帮助用户了解各资源的使用方式**：零基础 4 步上手指南、环境说明与常见问题速查 |
 
 > 💡 **省心提醒（避免重复下载）**：
 > **`ShiJie-Creator-Kit.zip` 已经完整包含**全部工程源码、Skills（`skills/shijie-content-studio/`）、多 AI 工作流与跨学科制作指南、物理《牛顿第二定律》与历史《商鞅变法》完整复刻示例（含可直接双击打开的离线 HTML 成品）、文理科资料模板、环境自检/数据校验/离线构建/浏览器冒烟脚本、以及完整的中文使用教程。**下载了 Creator Kit 无需重复下载 Dev Resources 或中文教程。**
 
 ---
 
-## 🎯 核心特色（v2027.3.0）
+## 🎯 核心特色（v2027.4.0）
 
 1. **五段阶梯拆解，平滑提分曲线（112 个课程入口 · 31 条目标短路线）**
    - 将同一知识点按分数段拆成不同深度（`0～40` → `40～60` → `60～80` → `80～100` → `100～120`），支持随时跳读、按目标选小组，也能一键回退补前置基础。
 2. **拒绝纯文字说教：全量可动手互动实验 + 3D 立体几何 + 手机全屏缩放**
    - 内置数十个专属 SVG 动态实验与 Three.js 三维旋转立体几何模型；互动图、原题图与自测图均支持一键**页内全屏放大/收起**（退出后完整保留滑块位置与答题状态，触屏不与页面上下滑动冲突，安卓返回键优先收起全屏）。
-3. **宿舍友好：内置「可视化原题讲解与解析」与独立自测图**
-   - 每节真题步骤均内置完整原题卡、分步高亮解析与互动图示，不用翻纸质试卷；支持按需挂接独立的自测题干图/辅助图/作答后解析图（`figures.stem / helper / solution`），防提前泄密答案，换数复习支持将当轮参数实时传入图形。
+3. **宿舍友好：内置「可视化原题讲解与解析」与 80 分分层自测教学图**
+   - 每节真题步骤均内置完整原题卡、分步高亮解析与互动图示，不用翻纸质试卷；支持按需挂接独立的自测题干图/辅助图/错答引导图/作答后解析图（`figures.stem / helper / onWrong / solution`）；
+   - `v2027.4.0` 精选 **24 节基础课 + 2 节进阶课 + 120 道换数复习变式题**完成 80 分分层配图：**80 分以下默认显示无剧透题意示意图**，**80 分及以上默认独立审题、点错后即时弹出「错因引导解析图」**助推学生看清关键关系后重选找到正解，换数复习时图上数字与题干实时同步。
 4. **首页关键词检索 + 隔天换数复习 + 可选来源标注**
    - 支持直接搜「函数」「二次函数」「一次函数」「指数对数」「数列」「椭圆」「立体几何」「2025第15题」等快速定位；自测首答后自动安排隔天换数填空复习；课程与题目支持可选的教材/真题/解析来源标注。
 5. **配置化伴学助教 + 16 套正面表情反馈**
@@ -83,7 +84,7 @@ npm run bundle
 
 ---
 
-## 🧰 拾阶内容工坊（Skills、多 AI 工作流与跨学科复刻示例 v2027.3.0）
+## 🧰 拾阶内容工坊（Skills、多 AI 工作流与跨学科复刻示例 v2027.4.0）
 
 如果你想把这套方法复刻到 **中考、小学，或者物理、化学、历史、政治、地理等其他学科**，仓库内置了开箱即用的开源 Skills、工作流模板与两个完整复刻成品，位于 [`skills/shijie-content-studio/`](skills/shijie-content-studio/)：
 

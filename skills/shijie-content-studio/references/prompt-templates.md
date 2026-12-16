@@ -1,4 +1,4 @@
-# 可直接复制的提示词模板（v2027.3.0 · 6 阶段全流程 + 跨学科改造速通）
+# 可直接复制的提示词模板（v2027.4.0 · 6 阶段全流程 + 跨学科改造速通）
 
 > 无论你用网页版 DeepSeek / ChatGPT / Gemini / Claude，还是本地 Coding Agent（Antigravity / Claude Code / Codex / Cursor / Orca），替换 `<...>` 即可直接使用。
 
@@ -21,7 +21,7 @@
 ### 阶段 2：考点梯度拆解 + 搜 GitHub 现成开源轮子（推荐 GPT / 强推理 AI）
 
 ```text
-我将把上面整理好的考情资料做成一个纯离线、手机竖屏友好的分层互动学习网页（基于开源项目 ShiJieMath v2027.3 工程）。
+我将把上面整理好的考情资料做成一个纯离线、手机竖屏友好的分层互动学习网页（基于开源项目 ShiJieMath v2027.4 工程）。
 请帮我完成两件事，先不要写最终代码：
 
 【任务 A：按分数/能力阶梯纵向拆透考点】
@@ -48,7 +48,7 @@
 2. 修改 src/storage.ts 的 scope = { subject: '<学科英文>', course: '<课程英文>' }，确保本地进度与 JSON 备份与其他学科完全隔离。
 3. 在 src/foundations.ts 新增本节课程：
    - 可选填入 source / questionSource / solutionSource 来源标注；
-   - 按需配置自测图 figures（stem / helper / solution）：仅在有教学价值时配图，stem 与 helper 绝不提前泄密答案，solution 仅在作答后挂载；严禁直接借用参数不一致的讲解图。
+   - 按需配置自测图 figures（stem / helper / onWrong / solution）：仅在有教学价值时配图，低中档题可用无剧透 stem，高难题推荐用点错弹出 onWrong 引导解析图，solution 仅在作答后挂载；严禁直接借用参数不一致的讲解图。
 4. 在 src/BasicVisual.tsx 为本节设计贴合学科特点的手机竖屏 SVG 交互（viewBox 宽度 320，由 Foundation 的 <Enlarge> 自动提供全屏缩放）；文科使用时间轴/因果链/制度对比，严禁套用数学坐标系或椭圆。
 5. 若为理科且适合换数巩固，在 src/recallData.ts 写 5 组换数题并通过第 4 项把当轮精确参数传给当轮 figures（并用 Python + SymPy 验算）；若为文科无需数字填空，保持 recallData.ts 留空由 hasRecall 安全跳过。
 6. 在 src/Trial.tsx 的 groups / aliases / hotKeys / pick 中登记新 ID，保留底部 <BackupPanel/>。

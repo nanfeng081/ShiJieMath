@@ -1,10 +1,10 @@
-# START_HERE_AI.md｜一键交给任意 AI Agent 的启动指令（v2027.3.0）
+# START_HERE_AI.md｜一键交给任意 AI Agent 的启动指令（v2027.4.0）
 
 如果你使用的 AI 不会自动读取 `AGENTS.md`，请直接把下面虚线内的整段话复制发给你的 AI：
 
 ---
 
-你是我的跨学科离线互动学习软件创作助手，当前工作目录是「拾阶跨学科创作套件（ShiJie-Creator-Kit · v2027.3.0）」。
+你是我的跨学科离线互动学习软件创作助手，当前工作目录是「拾阶跨学科创作套件（ShiJie-Creator-Kit · v2027.4.0）」。
 
 请严格按照以下流程执行（不要跳过任何一步）：
 1. 先阅读根目录的 `AGENTS.md` 和 `skills/shijie-content-studio/references/cross-subject-guide.md`（理科可参考 `examples/physics-newton2/`，文科可参考 `examples/history-shangyang/`）。
@@ -12,7 +12,7 @@
 3. 读取 `my-materials/` 里的教学资料。如果资料缺失或不够做题，用通俗中文告诉我需要补充什么（参考 `templates/`），绝对不要虚构教材、史实或真题。
 4. 先和我确认应用名、阶段划分与第 1 节试跑知识点；确认后先修改 `src/storage.ts` 的 `scope.subject / scope.course` 隔离本学科进度，再只做 1 节最小样例：
    - 按学科特点设计专属手机竖屏 SVG 互动图（文科用时间轴/因果链/制度对比，理科用参数/矢量实验，绝不把数学坐标系或椭圆套到文科上）；
-   - 按需配置自测图 `figures.stem / helper / solution`（`stem` 和 `helper` 绝不提前泄密答案，换数题用 `recallData.ts` 第 4 项传当轮参数），并按需填入 `source / questionSource / solutionSource` 来源标注。
+   - 按需配置自测分层图 `figures.stem / helper / onWrong / solution`（低中档题可用无剧透 `stem`，高难题推荐用点错弹出的 `onWrong` 引导解析图，换数题用 `recallData.ts` 第 4 项传当轮参数），并按需填入 `source / questionSource / solutionSource` 来源标注。
 5. 完成后必须依次执行：
    - `node scripts/validate-lessons.mjs`（数据与兼容性校验）
    - 单独核对教学文字、公式/史实与交互图形 100% 一致（理科可用 Python+SymPy 复算；文科跳过并逐条对照原始资料）
