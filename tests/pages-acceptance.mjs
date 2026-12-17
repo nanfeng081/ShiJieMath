@@ -99,7 +99,7 @@ async function pwa(browser,label) {
  try {
   await p.goto(url)
   await caption(p,'课程已缓存').waitFor()
-  await p.waitForFunction(()=>!!navigator.serviceWorker.controller)
+  await p.evaluate(()=>navigator.serviceWorker.ready.then(()=>true))
   const manifest=await (await p.request.get(url+'manifest.webmanifest')).json()
   assert.equal(manifest.scope,scope)
   assert.equal(manifest.start_url,scope)
@@ -113,6 +113,7 @@ async function pwa(browser,label) {
   }
   await context.setOffline(true)
   await p.reload()
+  await p.waitForFunction(()=>!!navigator.serviceWorker.controller)
   await hit(p,'dataTable')
   await p.getByRole('button',{name:'自测',exact:true}).click()
   await p.locator('.choices').getByText(foundations.dataTable.options[foundations.dataTable.correct],{exact:true}).click()
