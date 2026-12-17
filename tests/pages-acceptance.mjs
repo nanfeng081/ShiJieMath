@@ -18,6 +18,7 @@ const cachedPaths = [...originalWorker.matchAll(/url:"([^"]+)"/g)].map(([,path])
 const siteFiles = (await readdir(root,{recursive:true})).map(path=>path.replaceAll('\\','/'))
   .filter(path=>/\.[a-z\d]+$/i.test(path)&&!/^sw\.js$|^workbox-.*\.js$/.test(path))
 assert.deepEqual(cachedPaths.sort(),siteFiles.sort())
+assert(cachedPaths.includes('cache-cleanup.js'))
 const expectFailure = originalWorker.replace('precacheAndRoute([','precacheAndRoute([{url:"missing-probe.html",revision:"test-fail"},')
 assert.notEqual(expectFailure,originalWorker)
 let worker = originalWorker

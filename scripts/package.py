@@ -19,7 +19,7 @@ dirs = ('src/','skills/','scripts/','curriculum/','guides/','media/','research/r
 android = {'android-app/AndroidManifest.xml','android-app/build-apk.ps1','android-app/APK更新与打包说明.md'}
 extras = {'AGENTS.md','CLAUDE.md','START_HERE_AI.md','新手使用说明书.md','拾阶跨学科创作套件使用教程.md',
           'scripts/build-offline.mjs','my-materials/README.md','output/README.md'}
-extensions = {'.ts','.tsx','.css','.mjs','.mts','.json','.txt','.html','.md','.py','.ps1','.woff2','.webp','.png','.gif','.svg','.jpg','.jpeg','.java','.xml','.yml','.cmd'}
+extensions = {'.ts','.tsx','.css','.js','.mjs','.mts','.json','.txt','.html','.md','.py','.ps1','.woff2','.webp','.png','.gif','.svg','.jpg','.jpeg','.java','.xml','.yml','.cmd'}
 def audit(name, data):
     if ('\\' in name or ':' in name or name.startswith('/') or any(part.startswith('.env') for part in name.split('/')) or any(s in ('','.','..','.git','docs','knowledge','node_modules','.local') or s.endswith((' ','.')) for s in name.split('/'))
         or re.search(r'(?i)(?:\.keystore|\.jks|\.p12|\.pfx|\.pem|\.key|\.env|\.apk|\.zip|\.idsig|\.pyc|\.dpapi)$',name)):

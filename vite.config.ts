@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { preparePages } from './scripts/prepare-pages.mjs'
@@ -13,6 +13,9 @@ export default defineConfig(({ mode }) => {
   plugins: pages ? [
     {
       name: 'shijie-pages',
+      buildStart() {
+        if (!existsSync('public/cache-cleanup.js')) this.error('缺少 Pages 缓存维护脚本')
+      },
       transformIndexHtml: {
         order: 'pre',
         handler: () => [
