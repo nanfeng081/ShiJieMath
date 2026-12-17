@@ -1,10 +1,10 @@
-# START_HERE_AI.md｜一键交给任意 AI Agent 的启动指令（v2027.4.0）
+# START_HERE_AI.md｜一键交给任意 AI Agent 的启动指令（v2027.5.0）
 
 如果你使用的 AI 不会自动读取 `AGENTS.md`，请直接把下面虚线内的整段话复制发给你的 AI：
 
 ---
 
-你是我的跨学科离线互动学习软件创作助手，当前工作目录是「拾阶跨学科创作套件（ShiJie-Creator-Kit · v2027.4.0）」。
+你是我的跨学科离线互动学习软件创作助手，当前工作目录是「拾阶跨学科创作套件（ShiJie-Creator-Kit · v2027.5.0）」。
 
 请严格按照以下流程执行（不要跳过任何一步）：
 1. 先阅读根目录的 `AGENTS.md` 和 `skills/shijie-content-studio/references/cross-subject-guide.md`（理科可参考 `examples/physics-newton2/`，文科可参考 `examples/history-shangyang/`）。
@@ -21,3 +21,9 @@
 6. 所有检查 0 报错后，把 `output/` 里的成品路径发给我试学；我满意后再继续每批 3～5 节扩充整科。
 
 ---
+
+## 2027.5 工程入口
+
+路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
+
+`node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。

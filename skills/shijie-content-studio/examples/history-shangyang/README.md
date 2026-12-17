@@ -45,3 +45,9 @@
    node scripts/smoke-test.mjs output/拾阶历史示例.html --ids shangyang --search 商鞅变法
    ```
 3. **文科事实人工/对照核对**：文科跳过 Python + SymPy，重点逐条对照原始资料核对朝代、年份（前 356 年、前 350 年）、专有名词（井田制、军功爵、县制、什伍连坐、官僚政治）及史料出处，严禁编造史实。
+
+## 2027.5 维护与 Pages 预览
+
+在线示例由 Pages 构建复制到 `/ShiJieMath/demos/history-shangyang/`。仓库仍保留本目录的独立 HTML、课程材料和路线 A 改造说明。维护两个独立文件时运行 `node scripts/update-demos.mjs` 和 `node scripts/update-demos.mjs --check`，确认文本中无原始 Unicode 格式控制字符。
+
+历史离线文件扫描为零个格式控制字符。2027.5 只更新其交付版本与 Pages 入口。

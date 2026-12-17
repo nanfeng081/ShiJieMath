@@ -1,4 +1,4 @@
-# 可直接复制的提示词模板（v2027.4.0 · 6 阶段全流程 + 跨学科改造速通）
+# 可直接复制的提示词模板（v2027.5.0 · 6 阶段全流程 + 跨学科改造速通）
 
 > 无论你用网页版 DeepSeek / ChatGPT / Gemini / Claude，还是本地 Coding Agent（Antigravity / Claude Code / Codex / Cursor / Orca），替换 `<...>` 即可直接使用。
 
@@ -46,12 +46,12 @@
 要求：
 1. 先运行 node scripts/check-env.mjs（确认 Node.js >= 26.13.0）。
 2. 修改 src/storage.ts 的 scope = { subject: '<学科英文>', course: '<课程英文>' }，确保本地进度与 JSON 备份与其他学科完全隔离。
-3. 在 src/foundations.ts 新增本节课程：
+3. 在 src/foundations/ 的对应阶段文件新增本节课程：
    - 可选填入 source / questionSource / solutionSource 来源标注；
    - 按需配置自测图 figures（stem / helper / onWrong / solution）：仅在有教学价值时配图，低中档题可用无剧透 stem，高难题推荐用点错弹出 onWrong 引导解析图，solution 仅在作答后挂载；严禁直接借用参数不一致的讲解图。
 4. 在 src/BasicVisual.tsx 为本节设计贴合学科特点的手机竖屏 SVG 交互（viewBox 宽度 320，由 Foundation 的 <Enlarge> 自动提供全屏缩放）；文科使用时间轴/因果链/制度对比，严禁套用数学坐标系或椭圆。
 5. 若为理科且适合换数巩固，在 src/recallData.ts 写 5 组换数题并通过第 4 项把当轮精确参数传给当轮 figures（并用 Python + SymPy 验算）；若为文科无需数字填空，保持 recallData.ts 留空由 hasRecall 安全跳过。
-6. 在 src/Trial.tsx 的 groups / aliases / hotKeys / pick 中登记新 ID，保留底部 <BackupPanel/>。
+6. 在 src/catalogData.ts 的 groups / aliases / hotKeys 登记新 ID，按需调整 Trial.tsx 的默认起点，保留底部 <BackupPanel/>。
 7. 完成后依次执行 validate-lessons.mjs、tsc --noEmit、build-offline.mjs（或 node offline.mjs --first）与 smoke-test.mjs（390px/1280px 断网实测），并核对教学正文、公式/史实与交互图形 100% 一致后向我汇报。
 
 <<< 在这里粘贴 500~1500 字原始教学资料 >>>

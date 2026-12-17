@@ -42,3 +42,9 @@
    node scripts/smoke-test.mjs output/拾阶物理示例.html --ids newton2 --search 牛顿第二定律
    ```
 3. **数理公式验算**：数理化课程建议用 Python + SymPy（如 `scripts/verify-math.py`）对所有例题与换数变式逐组验算，确保 $F_{\text{合}} = F_1 - F_2$ 与 $a = F_{\text{合}}/m$ 零计算错误。
+
+## 2027.5 维护与 Pages 预览
+
+在线示例由 Pages 构建复制到 `/ShiJieMath/demos/physics-newton2/`。仓库仍保留本目录的独立 HTML、课程材料和路线 A 改造说明。维护两个独立文件时运行 `node scripts/update-demos.mjs` 和 `node scripts/update-demos.mjs --check`，确认文本中无原始 Unicode 格式控制字符。
+
+互动实验的可读源码位于 [newton-lab.mjs](newton-lab.mjs)，包括同量程的力箭头、平衡居中标注以及 SVG 外可换行的公式。KaTeX 使用的无形字符现在以 JavaScript 转义表示，运行时编码与原公式一致。

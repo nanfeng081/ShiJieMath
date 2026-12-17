@@ -1,4 +1,4 @@
-# 拾阶跨学科二次开发指南（v2027.4.0 · 零基础 AI 辅助版）
+# 拾阶跨学科二次开发指南（v2027.5.0 · 零基础 AI 辅助版）
 
 > 本文基于 **拾阶数学（ShiJieMath v2027.4.0）** 实际开源源码与完整工程链路编写，面向希望借助 AI（Codex / Antigravity / Claude Code / Gemini / DeepSeek 等）将本项目改造成**物理、化学、历史、政治、地理等任意学科**离线学习软件的创作者。
 >
@@ -17,15 +17,15 @@
 | 序号 | 现象 | 真正原因（源码位置） | 为什么理科不易炸、文科必炸？ |
 | :---: | :--- | :--- | :--- |
 | **1** | **打开离线 HTML 永远卡在“正在打开离线课程…”（白屏）** | `offline.mjs` 第 50–51 行：打包时先注入 `<script>`，再用 `.replace('</body>', ...)` 注入开源协议。由于 `Trial.tsx` 内嵌的第三方动态图源码里本身含有 `</body>`，且开源仓不含 `dist/THIRD_PARTY.txt`、回退读取带反引号 `` ` `` 的 `THIRD_PARTY_NOTICES.md`，导致协议被错误插进 JS 字符串内部，触发 `SyntaxError: Unexpected identifier 'https'`！ | 只要从公开仓库拉代码后直接跑 `node offline.mjs --first`（未先跑 `npm run build`），就会直接触发语法崩溃，首页完全不渲染。 |
-| **2** | **写了新知识点，但首页目录里一条都看不到** | `src/Trial.tsx` 第 63–69 行：离线成品首页并不是 `Catalog.tsx`，而是 `offline.mjs` 在构建时强行替换成的 `Trial.tsx`。目录渲染**严格按 `groups` 白名单数组**显示，只改 `src/foundations.ts` 不把 ID 注册进 `groups`，页面永远不会显示新课。 | 很多 AI 只改了 `content.ts` 或 `foundations.ts`，或者改错了 `Catalog.tsx`。 |
+| **2** | **写了新知识点，但首页目录里一条都看不到** | `src/catalogData.ts`：完整版由 `Catalog.tsx` 按构建模式直接渲染 `Trial.tsx`，课程入口统一登记在 `groups`。目录渲染**严格按 `groups` 白名单数组**显示，只改 `src/foundations.ts` 不把 ID 注册进 `groups`，页面永远不会显示新课。 | 很多 AI 只改了 `content.ts` 或 `foundations.ts`，或者改错了 `Catalog.tsx`。 |
 | **3** | **一答对自测题（或隔天再点）整页白屏崩溃** | `src/Foundation.tsx` 第 61、65 行与 `src/Recall.tsx` 第 6 行：学生答对后立刻渲染 `<Recall>`，而 `recall(id, round)` 查 `src/recallData.ts` 时若找不到新 ID 会返回 `undefined`，解构 `const [ask, x, why] = recall(...)` 直接抛出 `TypeError: undefined is not iterable`！ | 理科（物/化）有大量计算题，AI 容易顺手补上数字复习题；文科（史/政/地）没有“换数计算题”，AI 往往直接漏写或清空 `recallData.ts`，一答对立刻炸页。 |
 | **4** | **自测选择题崩掉，或第 4 个选项（D 项）消失** | `src/Foundation.tsx` 第 33–35、63 行：选项打乱逻辑硬编码为 `[0, 1, 2]`（**强制恰好 3 个选项**）。如果文科题只写了 2 个选项，索引 `2` 为 `undefined` 会导致 `Text` 崩溃；如果按文科习惯写了 4 个选项（A/B/C/D），第 4 项永远渲染不出来，正确答案在索引 3 时永远选不到！ | 数学原版全套都是 3 选 1；文科高考标配 4 选 1（或纯背诵无选项）。 |
-| **5** | **改了分数段数量（如 100 分制改 3 段）直接白屏** | `src/Trial.tsx` 第 63–69、159、169–170、206–207 行：`groups`、`paths`、`bands`、`pick` 默认起点数组（`['dataTable','parallel','cosine','area','speed']`）以及助教引导语全写死为 **5 段**；且浏览器 `localStorage` 若残留旧 `trial-stage`，数组越界直接崩溃。 | 数学 150 分制对应 5 段；史政地 100 分制常被改成 3～4 段，删段后没同步改 `pick` 与边界保护就会白屏。 |
+| **5** | **改了分数段数量（如 100 分制改 3 段）直接白屏** | `src/catalogData.ts` 与 `src/Trial.tsx`：`groups`、`paths`、`bands`、`pick` 默认起点数组（`['dataTable','parallel','cosine','area','speed']`）以及助教引导语全写死为 **5 段**；且浏览器 `localStorage` 若残留旧 `trial-stage`，数组越界直接崩溃。 | 数学 150 分制对应 5 段；史政地 100 分制常被改成 3～4 段，删段后没同步改 `pick` 与边界保护就会白屏。 |
 | **6** | **文科知识点里突然冒出一张“椭圆焦点离心率”图** | `src/BasicVisual.tsx` 第 527–533 行：所有互动图靠 `if (id === '...')` 匹配，**函数末尾没有 `return null`，而是直接兜底画了一张数学椭圆图**！ | 理科有时还能复用曲线/坐标；文科新增 ID 没配图时，页面上赫然出现“向两侧拉开焦点，调整离心率 e”的数学图，极易被误判为“数据没加载进去”。 |
 | **7** | **经济史/政治/地理题里写了美元符号 `$`，整段文字乱码或消失** | `src/ui.tsx` 第 18–20 行：`Text` 组件用 `text.split('$')` 把成对 `$` 之间交给 KaTeX 渲染公式，且没有判空保护。文科材料一旦出现单个 `$`（如 `$500亿`），后半段中文会被当成非法 LaTeX 公式吞掉。 | 理科习惯写 `$F=ma$` 成对公式；文科常在材料里自然出现单个 `$`。 |
 | **8** | **把 `research/` 当无用文件夹删掉，或用格式化工具改了 `Catalog.tsx`/`main.tsx`** | `src/Trial.tsx` 第 5–11、16 行直接 `?raw` 导入了 `research/reuse/` 下的开源交互页与许可文件；`offline.mjs` 第 11–38 行依赖精确字符串切片（如 `code.indexOf(' let last=')`）劫持入口。 | 删掉 `research/` 直接编译报错；美化代码空格会导致 `offline.mjs` 替换失效。 |
 
-> **一句话总结**：要让文科知识点 100% 稳定加载，只需先打上本文第四章提供的 **5 处最小解耦补丁**，并保证新课 ID 在 **`foundations.ts` + `Trial.tsx`（`groups`）** 两处同步登记即可！
+> **一句话总结**：要让文科知识点 100% 稳定加载，只需先打上本文第四章提供的 **5 处最小解耦补丁**，并保证新课 ID 在 **`foundations/` + `catalogData.ts`（`groups`）** 两处同步登记即可！
 
 ---
 
@@ -47,7 +47,7 @@
                          术语解释(ReadPrompt.tsx)、错因追问(QuickDiagnosis.tsx)、复习题(recallData.ts)
         │
         ▼
-[4. 挂载目录与检索]       在 src/Trial.tsx 的 groups / paths / aliases / hotKeys / pick 注册该 ID
+[4. 挂载目录与检索]       在 src/catalogData.ts 的 groups / paths / aliases / hotKeys 注册该 ID，更新 Trial.tsx 的默认入口
         │
         ▼
 [5. 构建单文件离线 HTML]  执行类型检查 (tsc --noEmit) → 打包单文件 (node offline.mjs --first)
@@ -220,7 +220,7 @@ export function Text({ text }: { text?: string }) {
 - `src/storage.ts`：修改 `scope.subject` 与 `scope.course`（最优先，彻底隔离本地进度与 JSON 备份）；
 - `src/mascotConfig.ts`：集中修改 `personas`、`byLesson`、`byStage`、`stageHints`（无需动 `Mascot.tsx` 或业务页面）；
 - `index.html`：`<title>` 页面标题；
-- `src/Trial.tsx`：品牌名（`拾阶数学`）、年份地区标签、搜索框占位词、`groups` / `paths` / `aliases` / `hotKeys` / `pick` 默认起点；
+- `src/catalogData.ts` 管理 `groups` / `paths` / `aliases` / `hotKeys`；`src/Trial.tsx` 管理品牌名、年份地区、搜索占位词和默认起点 `pick`；
 - `src/Focus.tsx`：`bands` 阶段标签数组（例如 100 分制或能力阶段）；
 - `src/Foundation.tsx`：四步按钮名称 `['理解','原理','真题','自测']`（文科可保持，也可改为 `['情境','逻辑','材料','自测']`）。
 
@@ -322,8 +322,8 @@ AI 读完数学主仓后，往往会有惯性去画坐标轴、写换数公式�
 >>>
 
 请完成以下修改：
-1. 在 `src/foundations.ts` 新增该 ID 的完整 `Lesson` 对象（含可选 `source/questionSource/solutionSource` 来源标注；按需配置自测 `figures.stem/helper/onWrong/solution`，低中档题可用无剧透 `stem`，高难题可用点错弹出 `onWrong`，且不复用参数不一致的讲解图；options 与 feedback 长度一致，文科用 4 选项）。
-2. 在 `src/Trial.tsx` 的 `groups[0]` 顶部新增分类并注册该 ID，同步加入 `aliases`、`hotKeys` 与默认 `pick`，保留目录底部 `<BackupPanel/>`。
+1. 在 `src/foundations/` 对应阶段文件新增该 ID 的完整 `Lesson` 对象（含可选 `source/questionSource/solutionSource` 来源标注；按需配置自测 `figures.stem/helper/onWrong/solution`，低中档题可用无剧透 `stem`，高难题可用点错弹出 `onWrong`，且不复用参数不一致的讲解图；options 与 feedback 长度一致，文科用 4 选项）。
+2. 在 `src/catalogData.ts` 的 `groups[0]` 顶部新增分类并注册该 ID，同步加入 `aliases`、`hotKeys`，并调整 `src/Trial.tsx` 的默认 `pick`，保留目录底部 `<BackupPanel/>`。
 3. 在 `src/BasicVisual.tsx` 为该 ID 编写贴合学科特点的手机竖屏 SVG 互动图示（文科用时间轴/因果链/对比卡，严禁套用数学坐标系或椭圆；`Foundation` 已自动用 `<Enlarge>` 包裹支持全屏缩放）。
 4. 在 `src/ExamWalkthrough.tsx` 为该 ID 补充完整原题卡、关键词标签与分步图解。
 5. （可选）理科可在 `src/recallData.ts` 写 5 组换数题并用第 4 项传入当轮 `figures` 与来源（用 SymPy 验算）；文科若无合理数值点则保持留空，由 `hasRecall` 安全跳过。
@@ -346,11 +346,11 @@ AI 读完数学主仓后，往往会有惯性去画坐标轴、写换数公式�
 【改造规范】
 1. 品牌与阶段改造：
    - 修改 `index.html` 标题、`src/Trial.tsx` 品牌名/副标题/搜索提示词/阶段引导语。
-   - 按本学科特点定义 `src/Focus.tsx` 的 `bands`（如 5 段或 3~4 段），并同步更新 `src/Trial.tsx` 的 `groups`、`paths`、`pick` 默认起点、`hotKeys`、`aliases` 以及阶段数组边界保护（防止 localStorage 残留旧阶段越界）。
+   - 按本学科特点定义 `src/Focus.tsx` 的 `bands`（如 5 段或 3~4 段），并同步更新 `src/catalogData.ts` 的 `groups`、`paths`、`hotKeys`、`aliases` 与 `src/Trial.tsx` 的默认起点 `pick` 以及阶段数组边界保护（防止 localStorage 残留旧阶段越界）。
    - 修改 `src/storage.ts` 中的 `scope.subject` 与 `scope.course` 为本学科专属标识，自动隔离 `localStorage`、IndexedDB 与 `<BackupPanel/>` JSON 备份，防止与原版拾阶数学及其他学科串档。
    - 按需在 `src/mascotConfig.ts` 集中调整本学科助教角色、引导语与阶段提示。
 2. 内容录入规则：
-   - 每批只新增我当前提供的 3～5 个知识点到 `src/foundations.ts`，全部使用唯一英文 ID 并立刻注册到 `Trial.tsx` 的 `groups`。
+   - 每批只新增我当前提供的 3～5 个知识点到 `src/foundations/`，全部使用唯一英文 ID 并立刻注册到 `src/catalogData.ts` 的 `groups`。
    - 语言面向自学高中生：每段 2～4 句大白话，不照搬大段教材原文；所有历史/政治/地理史料、术语、年份与真题结论严格忠于我提供的资料，禁止虚构真题题号或史实。
    - 每节课配 1 个轻量可交互 SVG 图示（时间轴/因果链/对比表/机理图）与 1 张 `ExamWalkthrough` 真题卡。
    - 文科选择题统一 4 个选项且每项给明确错因反馈；若无合适数值复习题，保持安全跳过不强造数字题。
@@ -387,3 +387,9 @@ AI 读完数学主仓后，往往会有惯性去画坐标轴、写换数公式�
    - **新手前期千万别急着大删！** 像 `research/reuse/` 被 `Trial.tsx` 静态导入，乱删会直接编译失败。等你的新学科全部知识点跑稳后，再专门让 AI 做一次“移除未引用数学模块 + 清理 `Trial.tsx` 静态导入”的瘦身步骤，把单文件体积压到 1～2 MB 以内。
 5. **Q：除了直接改当前 React 源码，有没有更适合零基础用户批量做新学科的路线？**
    - 如果未来希望完全不碰前端 TypeScript 代码，可采用**“数据（JSON 课程包）与渲染器分离”**的模板工坊路线（例如配合配套的 `shijie-content-studio` Skill 工作流，只需按 Schema 编写 `pack.json` 并一键编译离线 HTML）。需注意：将此类 JSON 工坊用于历史、政治等文科时，记得扩展文科专属交互组件（如时间轴 `timeline`、因果/主体切换卡片 `stageCards`），并跳过数理专用的 SymPy 验算步骤。
+
+## 2027.5 工程入口
+
+路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
+
+`node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。

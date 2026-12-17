@@ -8,7 +8,7 @@
 
 面向 2027 安徽高考（新课标Ⅰ卷）· 0 → 120 分五段阶梯 · 免费 · 无广告 · 无需联网
 
-[![版本 v2027.4](https://img.shields.io/badge/版本-v2027.4-14785f)](https://github.com/nanfeng081/ShiJieMath/releases/latest)
+[![源码版本 2027.5.0](https://img.shields.io/badge/源码版本-2027.5.0-14785f)](https://github.com/nanfeng081/ShiJieMath/releases/latest)
 [![许可 MIT](https://img.shields.io/badge/许可-MIT-435db7)](LICENSE)
 ![纯离线可用](https://img.shields.io/badge/运行-纯离线可用-2e7d63)
 
@@ -32,7 +32,9 @@
 | 📱 | [安卓安装包 APK](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJieMath-v2027.4.apk) | 手机安装，断网可用，不需要任何权限 |
 | 💻 | [离线网页文件 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJieMath-2027-Anhui-Full.html) | 电脑或手机下载后双击打开，断网可用 |
 
-<sub>安卓首次安装需在系统里允许“安装未知来源应用”。旧版可直接覆盖升级，学习记录会保留。</sub>
+<sub>下载表指向现有公开发布版 v2027.4。安卓首次安装需在系统里允许“安装未知来源应用”。同签名新版可直接覆盖升级，学习记录会保留。</sub>
+
+[学生试用指南](guides/student-trial.md) · [家教与教师试用建议](guides/tutor-notes.md) · [问题反馈模板](guides/feedback.md) · [Safari 主屏安装、离线和备份恢复](guides/offline-pages.md)
 
 ### 我要做教材（老师、开发者）
 
@@ -57,7 +59,7 @@
 </tr>
 </table>
 
-- **五段阶梯**：同一知识点按 0～40、40～60、60～80、80～100、100～120 分拆成不同深度，112 个课程入口，可随时跳读或回退补基础。
+- **五段阶梯**：同一知识点按 0～40、40～60、60～80、80～100、100～120 分拆成不同深度，112 个课程入口（70 节基础、27 节进阶、15 个实验或专题），覆盖 350 道换数实例。可随时跳读或回退补基础。 [课程清单](curriculum/README.md)
 - **真题就在页面里**：原题卡、分步解析、互动图示，不用翻纸质试卷。
 - **完全本地**：零广告、零登录、零联网；学习进度保存在本机，可导出备份。
 
@@ -89,8 +91,8 @@
 **1 下载** Creator Kit → **2 放入** 教材与真题 → **3 交给 AI**（Codex、Claude Code、Cursor、Antigravity 等）→ **4 得到** 单文件离线教材
 
 现成示例，可直接打开体验：
-[物理 · 牛顿第二定律](skills/shijie-content-studio/examples/physics-newton2/demo-physics-newton2.html)（[示例说明](skills/shijie-content-studio/examples/physics-newton2/README.md)） ·
-[历史 · 商鞅变法](skills/shijie-content-studio/examples/history-shangyang/demo-history-shangyang.html)（[示例说明](skills/shijie-content-studio/examples/history-shangyang/README.md)）
+[物理 · 牛顿第二定律](https://nanfeng081.github.io/ShiJieMath/demos/physics-newton2/)（[示例说明](skills/shijie-content-studio/examples/physics-newton2/README.md)） ·
+[历史 · 商鞅变法](https://nanfeng081.github.io/ShiJieMath/demos/history-shangyang/)（[示例说明](skills/shijie-content-studio/examples/history-shangyang/README.md)）
 
 延伸阅读：[Agent Skill 主入口](skills/shijie-content-studio/SKILL.md) · [多 AI 接力手册](skills/shijie-content-studio/references/multi-ai-workflow.md) · [跨学科二次开发指南](skills/shijie-content-studio/references/cross-subject-guide.md) · [提示词模板](skills/shijie-content-studio/references/prompt-templates.md)
 
@@ -106,17 +108,22 @@
 # 环境一键自检
 node skills/shijie-content-studio/scripts/check-env.mjs
 
-# 安装依赖并构建主交付离线单文件 HTML（同步更新 web/index.html）
+# 安装依赖并构建主交付离线单文件 HTML
 npm ci
 node offline.mjs --first
 ```
 
 构建完成后会在 `delivery/拾阶数学·2027安徽完整版.html` 生成完全独立的单文件离线网页。
 
+单独执行 `npm run build:pages`，在 `web/` 生成 `/ShiJieMath/` 子路径下的 PWA、预缓存与 `demos/` 示例。首次加载等页面提示已缓存，再断网。可用 `node tests/pages-acceptance.mjs --webkit` 在本机用 Chromium 和已安装的 Playwright WebKit 验证。
+
 ### 2. 公开回归验证与统一发布打包
 
 ```bash
-# 运行完整公开回归（Python/SymPy 验算 + Skills 校验 + 4 种离线构建 + Playwright 浏览器实测）
+# 生成课程清单并核对静态结构与答案参数
+npm run curriculum
+
+# 运行完整公开回归（Python/SymPy、Skills、离线构建、浏览器交互与备份）
 npm run test:public
 
 # 统一构建并打包 4 个规范发布 ZIP（100% POSIX 正斜杠与零敏感审计）

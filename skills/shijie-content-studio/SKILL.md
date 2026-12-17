@@ -8,7 +8,7 @@ description: >-
   React adaptation workflow or the data-driven JSON course-pack specification.
 ---
 
-# 拾阶内容工坊（ShiJie Content Studio · v2027.4.0）
+# 拾阶内容工坊（ShiJie Content Studio · v2027.5.0）
 
 将《拾阶数学（ShiJieMath）》的真实制作方法论、工程规范与跨学科实测经验，沉淀为一套**可直接喂给任意 AI（DeepSeek / GPT / Gemini / Claude / Codex / Antigravity）的开源 Skills 与工作流模板**。
 
@@ -27,7 +27,7 @@ description: >-
 | **环境一键自检** | `node skills/shijie-content-studio/scripts/check-env.mjs`（检测 Node、依赖、Playwright、Python+SymPy、JDK 17+ 与 Android SDK API 34+） |
 | **源码静态校验** | `node skills/shijie-content-studio/scripts/validate-lessons.mjs`（检查 `offline.mjs` 替换顺序、目录白名单、2～4 选项与单 `$` 提醒） |
 | **公开全量回归** | `npm run test:public`（运行 `npm run build` + `scripts/test-public.mjs`：4 项 Python/SymPy 验算、Skills 校验、4 种离线构建模式、Playwright 与 17 项浏览器脚本，需空闲回环端口 `4173` 与 Edge） |
-| **统一发布打包** | `npm run bundle`（执行 `npm run build && node offline.mjs --first && python scripts/package.py`，按公开白名单生成 4 个发布 ZIP，100% UTF-8 与 POSIX 正斜杠 `/`、零敏感信息审计，并同步 `web/index.html`） |
+| **统一发布打包** | `npm run bundle`（执行 `npm run build:pages && node offline.mjs --first && node scripts/run-package.mjs`，按公开白名单生成 4 个发布 ZIP，100% UTF-8 与 POSIX 正斜杠 `/`、零敏感信息审计。Pages 成品位于 `web/`） |
 | **可移植 APK 打包** | `android-app/build-apk.ps1` 支持 `-SdkRoot`、项目 `android-sdk/`、`ANDROID_HOME`、`ANDROID_SDK_ROOT`、`LocalAppData` 自动探测（API 34+）；正式签名仅显式使用已有 `-Keystore`、`-KeyAlias` 与 `SHIJIE_KEYSTORE_PASS` 环境变量，不自动换签、不暴露口令；`-CheckBuildOnly` 可只做无签名编译验证 |
 
 ---
@@ -116,3 +116,9 @@ description: >-
 
 - 严禁将商业教材扫描件、盗版教辅 PDF、个人学生隐私、本机绝对路径、`.local/` 或 `.keystore` 签名私钥放入公开仓库或发布 ZIP。
 - 复用第三方开源项目时，必须在 `THIRD_PARTY_NOTICES.md` 与页面开源许可区完整保留仓库地址与原始协议。
+
+## 2027.5 工程入口
+
+路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
+
+`node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。

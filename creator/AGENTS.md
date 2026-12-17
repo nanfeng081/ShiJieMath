@@ -1,4 +1,4 @@
-# AGENTS.md｜拾阶跨学科创作套件（v2027.4.0）· AI Agent 统一行动规范
+# AGENTS.md｜拾阶跨学科创作套件（v2027.5.0）· AI Agent 统一行动规范
 
 > 本文件面向 **Codex、Antigravity、Claude Code、Cursor、DeepSeek Harness** 及所有支持项目指令的 AI Agent。**不依赖任何平台的私有 Skill 加载机制**，按本文步骤执行即可带零基础用户从零做出纯离线跨学科学习软件。
 
@@ -47,11 +47,11 @@ node scripts/check-env.mjs
 
 1. **`src/storage.ts`（首改，防止跨学科串进度）**：
    - 将 `export const scope = { subject: 'math', course: 'anhui-2027' }` 改为本学科专属标识（如 `{ subject: 'history', course: 'modern-2027' }`），自动隔离 `localStorage` 前缀、IndexedDB 库名以及目录底部的 `<BackupPanel/>` JSON 导入导出校验。
-2. **`src/foundations.ts`**：
+2. **`src/foundations/`**：
    - 新增学科知识点 `Lesson` 对象（唯一英文 ID，`options` 与 `feedback` 数量一致，动态支持 2～4 项，文科推荐 4 选项）；
    - 按需填入可选来源标注：`source`（知识点）、`questionSource`（题目）、`solutionSource`（解析），字段均为 `{ title?, chapter?, page?, question? }`；
    - 按需配置自测独立图形 `figures: { stem?, helper?, onWrong?, solution? }`（支持 `kind: 'image'` 本地内嵌 `data:image`、`kind: 'component'` 自定义 React/SVG、`kind: 'model'` 本地沙盒模型、`kind: 'quiz'` 参数化矢量图等；`stem/helper` 严禁泄密答案，高难题可用 `onWrong` 点错弹引导图）。
-3. **`src/Trial.tsx`**：
+3. **`src/catalogData.ts` 与 `src/Trial.tsx`**：
    - 将新课 ID 注册进 `groups` 白名单（**不注册首页绝对不显示！**）；
    - 更新 `aliases`、`hotKeys`、`pick` 默认起点、品牌名、副标题与搜索占位词；保留目录底部的 `<BackupPanel/>`；
    - 如需改阶段标签，同步更新 `src/Focus.tsx` 中的 `bands`。
@@ -59,13 +59,13 @@ node scripts/check-env.mjs
    - 为新课 ID 编写贴合学科特点的手机竖屏 SVG 交互组件（统一使用 `viewBox="0 0 320 <高度>"`，`Foundation.tsx` 已自动用 `<Enlarge>` 包裹支持全屏放大与状态保留，滑块默认防竖滑冲突）。
 5. **`src/ExamWalkthrough.tsx`**：
    - 为新课 ID 添加完整原题卡、关键采分点标签与分步可视化图解（支持 `<Enlarge>` 全屏查看）。
-6. **`src/recallData.ts`**（可选）：
+6. **`src/recall/`**（可选）：
    - 理科添加 3～5 组换数复习题，如需配图必须通过元组**第 4 项**传入当轮精确参数的 `figures`（以及可选 `questionSource` / `solutionSource`）；
    - 文科无合理数值点时**保持留空**，由 `hasRecall(id)` 安全跳过。
 7. **`src/mascotConfig.ts`**（可选）：
    - 集中调整 `personas`、`byLesson`、`byStage`、`stageHints` 及 4 套表情（`idle` / `think` / `happy` / `sad`）。
 8. **`index.html`**：更新网页 `<title>`。
-- **严禁删除 `research/reuse/`**（除非同步清理 `Live.tsx` / `Trial.tsx` 对它的静态导入）；**严禁随意改动 `offline.mjs` 依赖的 `Catalog.tsx` / `main.tsx` 锚点字符串**。
+- **严禁删除 `research/reuse/`**（除非同步清理 `Live.tsx` / `Trial.tsx` 对它的静态导入）；单文件通过 portable 模式编译同一个 React 入口，保留 `src/navigation.ts` 的 hash 路由。
 
 ### 第 5 步：静态校验 + 内容与图形一致性核对
 ```bash
@@ -98,3 +98,9 @@ node scripts/smoke-test.mjs output/我的学习软件.html --ids <新课ID> --se
 - `scripts/`：环境自检、数据校验、离线构建、浏览器冒烟测试脚本
 - `my-materials/`：用户原始教学资料输入目录
 - `output/`：最终离线 HTML / APK 输出目录
+
+## 2027.5 工程入口
+
+路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
+
+`node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。

@@ -1,4 +1,4 @@
-# 拾阶教材「多 AI 接力」完整实战工作流（v2027.4.0 跨学科实战版）
+# 拾阶教材「多 AI 接力」完整实战工作流（v2027.5.0 跨学科实战版）
 
 > 这是《拾阶数学（ShiJieMath）》的真实复盘，并结合 **物理《牛顿第二定律》** 与 **历史《商鞅变法》** 两个完整跨学科复刻示例及 v2027.4.0 工程规范更新。
 > 核心秘诀不是指望某一个 AI 一句话生成整本教材，而是**让擅长不同环节的 AI 各司其职，且每一轮小步快跑、及时真机验货再迭代**。
@@ -79,5 +79,11 @@
 ### 阶段 6：离线打包、统一审计与可选 APK 封装
 
 - **离线单文件 HTML**：运行 `node offline.mjs --first`（或 Creator Kit 内的 `node scripts/build-offline.mjs --out output/<名称>.html`），在 390×844 与 1366×844 下断网实测 0 报错、0 外网请求、进度导入导出恢复成功。
-- **主仓统一发布包**：运行 `npm run bundle`（需 Python 3），通过 `scripts/package.py` 生成 4 个 100% POSIX 正斜杠 `/`、零敏感信息泄露的发布 ZIP，并同步 `web/index.html`。
+- **主仓统一发布包**：运行 `npm run bundle`（需 Python 3），通过 `scripts/package.py` 生成 4 个 100% POSIX 正斜杠 `/`、零敏感信息泄露的发布 ZIP。Pages 成品位于 `web/`。
 - **可选独立安卓 APK**：跨学科务必更换 `AndroidManifest.xml` 与 `MainActivity.java` 的独立包名；使用可移植脚本 `android-app/build-apk.ps1`（支持 `-SdkRoot` 自动探测、`-CheckBuildOnly` 无签名验编译，正式签名显式提供 `-Keystore` 与 `SHIJIE_KEYSTORE_PASS` 环境变量），绝不将 `.keystore` 上传公开仓库。
+
+## 2027.5 工程入口
+
+路线 A 的内容配置由 `src/catalogData.ts` 登记课程、阶段、推荐组与搜索词，`src/foundations/` 按五个难度存放基础课，`src/recall/` 按学科模块存放换数工厂。保留其入口 `src/foundations.ts` 和 `src/recallData.ts`。题图按集合与代数、函数、几何、概率模块放在 `src/quizFigures/`，由 `src/QuizFigures.tsx` 分发。变更题库或目录后运行 `npm run curriculum`，复核 `curriculum/` 中的课程清单，另执行 `node skills/shijie-content-studio/scripts/validate-lessons.mjs`。换用另一学科时需同步调整数学专用的课程清单与独立验算规则。
+
+`node offline.mjs --first` 生成独立 HTML，`npm run build:pages` 生成 `web/` 下 Pages 与 PWA。跨学科示例继续保留单文件，并复制到 `web/demos/<示例名>/index.html`。
