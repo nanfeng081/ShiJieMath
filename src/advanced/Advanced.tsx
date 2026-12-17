@@ -1,4 +1,6 @@
+import {homeUrl} from '../navigation'
 import {selectPart,remember,currentPart} from '../Catalog'
+import type {CourseStore} from '../courseProgress'
 import { useEffect, useRef, useState, lazy, Suspense } from 'react'
 import {
   ArrowRight,
@@ -407,7 +409,7 @@ export default function Advanced({
   db,
   Mark,
 }: {
-  db: Promise<import('idb').IDBPDatabase>
+  db: Promise<CourseStore>
   Mark: React.ComponentType
 }) {
   const [p, put] = useState<Progress | null>(null),
@@ -481,13 +483,13 @@ export default function Advanced({
     <div className="advanced">
       <header>
         <div className="wrap top">
-          <a href="/" className="brand">
+          <a href={homeUrl} className="brand">
             <Mark />
             拾阶数学
           </a>
           <span className="tag">2027 安徽高考</span>
           <div className="actions">
-            <a href="/">
+            <a href={homeUrl}>
               <BookOpen size={17} />
               课程目录
             </a>

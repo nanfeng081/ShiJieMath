@@ -27,6 +27,7 @@ research/*
 !research/reuse/
 
 /.local/
+/web/
 *.keystore
 *.jks
 *.p12

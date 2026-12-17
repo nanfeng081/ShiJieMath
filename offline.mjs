@@ -5,38 +5,8 @@ const layered=first||process.argv.includes('--bands')
 const trial=layered||process.argv.includes('--trial')
 const output=first?'delivery/拾阶数学·2027安徽完整版.html':layered?'delivery/拾阶数学·分阶学习.html':trial?'delivery/拾阶数学·互动试读.html':'delivery/拾阶数学.html'
 const res=await build({
- configFile:false,publicDir:false,logLevel:'error',
- plugins:[{name:'portable',enforce:'pre',transform(code,id){
- if(!id.includes('/src/')||!id.endsWith('tsx'))return
- if(trial&&id.endsWith('/Catalog.tsx')){
-   code="import {Trial} from './Trial'\n"+code.slice(0,code.indexOf(' let last='))+" return <Trial list={list} Mark={Mark}/>\n}"
- }
- if(id.endsWith('/Input.tsx'))return code.replace("fontsDirectory = '/fonts'","fontsDirectory = null")
- if(id.endsWith('/Catalog.tsx'))return code.replaceAll('location.search','location.hash.slice(1)').replaceAll("'/?unit=","'#?unit=").replace("history.replaceState(null,'',path)","location.replace(path)").replace("进度保存在本机浏览器。","离线版 · 请在同一浏览器打开同一个文件，部分手机可能只在本次打开期间保存进度。")
- code=code.replaceAll('href="/"','href="#home"')
- if(!id.endsWith('/main.tsx'))return code
- code=code.replace('const db = openDB', 'const persistent = Promise.resolve().then(()=>openDB').replace('const read =',`
- )
- const memory=new Map()
- const db=persistent.catch(()=>{document.getElementById('notice').hidden=false;return {
- get:(_,key)=>memory.get(key),put:(_,value,key)=>memory.set(key,value)
- }})
- const read =`).replace('const unit=new URLSearchParams(location.search)',`
- async function route(){
- const unit=new URLSearchParams(location.hash.slice(1))`).replace('const Advanced = lazy(() => import(\'./advanced/Advanced\'))','')
- return code+`
- }
- const Advanced=lazy(()=>import('./advanced/Advanced'))
- let prev=''
- function load(){
- const u=new URLSearchParams(location.hash.slice(1)).get('unit')
- const next=u==='exp'?'exp':u?'basic':'catalog'
- if(next!==prev){prev=next;route();window.scrollTo(0,0)}
- }
- window.addEventListener('hashchange',load)
- load()
- `
- }}],
+ configFile:false,publicDir:false,logLevel:'error',mode:'portable',
+ define:{'import.meta.env.VITE_FULL_CATALOG':JSON.stringify(trial?'1':'0')},
  build:{write:false,cssCodeSplit:false,assetsInlineLimit:10000000,modulePreload:false,
  rollupOptions:{input:'src/main.tsx',output:{format:'iife',codeSplitting:false}}}
 })
@@ -52,8 +22,4 @@ const html=fs.readFileSync('index.html','utf8')
 .replace(/<script.*<\/script>/,()=>'<script>'+js+'\n//# sourceURL=shijie-offline.js\n</script>')
 fs.mkdirSync('delivery',{recursive:true})
 fs.writeFileSync(output,html)
-if(first){
- fs.mkdirSync('web',{recursive:true})
- fs.copyFileSync(output,'web/index.html')
-}
 console.log(output,fs.statSync(output).size)

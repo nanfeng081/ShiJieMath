@@ -63,7 +63,7 @@ try{
   assert.equal(await q('#variant svg').getAttribute('data-parts'),String(t+2))
   await tap('#variant>button')
  }
- await p.goto(pathToFileURL('web/index.html').href)
+ await p.goto(pathToFileURL('delivery/拾阶数学·2027安徽完整版.html').href)
  await q('.cover').waitFor()
  await p.evaluate(async()=>{
   localStorage.setItem('base-v1-dataTable',JSON.stringify({step:3,first:true,round:1,due:1}))

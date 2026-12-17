@@ -61,7 +61,9 @@ function handler(req, res) {
   readFile(new URL('./dist/' + filename, import.meta.url))
     .then((data) => {
       res.setHeader('Content-Type', types[extname(filename)])
-      res.end(data)
+      res.end(filename === 'index.html'
+        ? data.toString().replace('</head>', '<meta name="shijie-local-server" content="1"></head>')
+        : data)
     })
     .catch(() => res.writeHead(404).end())
 }

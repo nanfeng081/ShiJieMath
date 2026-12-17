@@ -17,8 +17,12 @@ async function run(cmd,...args){
 }
 mkdirSync('docs/advanced',{recursive:true})
 for(const test of ['check_math','advanced/check','foundationMath','bands_check'])
- await run(process.env.PYTHON || 'python','tests/'+test+'.py')
+ await run(process.env.PYTHON || 'python','-c',
+   'import os,runpy,sys; p=sys.argv[1]; sys.path.insert(0,os.path.dirname(os.path.abspath(p))); runpy.run_path(p,run_name="__main__")',
+   'tests/'+test+'.py')
 await run(node,'skills/shijie-content-studio/scripts/validate-lessons.mjs')
+await run(node,'scripts/course-manifest.mjs','--check')
+await run(node,'scripts/update-demos.mjs','--check')
 for(const args of [[], ['--first'],['--bands'],['--trial']])await run(node,'offline.mjs',...args)
 await run(node,'skills/shijie-content-studio/scripts/smoke-test.mjs','delivery/拾阶数学·2027安徽完整版.html','--ids','fraction,dataTable','--search','函数')
 const server=spawn(node,['server.mjs'],{stdio:['ignore','pipe','inherit']})

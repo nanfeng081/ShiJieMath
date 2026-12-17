@@ -12,6 +12,9 @@ for (const name of [
   'idb',
   'lucide-react',
   'qrcode',
+  'workbox-core',
+  'workbox-precaching',
+  'workbox-routing',
 ]) {
   const dir = 'node_modules/' + name + '/'
   const file =

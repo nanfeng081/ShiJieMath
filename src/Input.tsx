@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { MathfieldElement } from 'mathlive'
-MathfieldElement.fontsDirectory = '/fonts'
+MathfieldElement.fontsDirectory = import.meta.env.MODE === 'portable' ? null : import.meta.env.BASE_URL + 'fonts'
 MathfieldElement.soundsDirectory = null
 export default function Field({ value, change }: { value: string; change: (s: string) => void }) {
   const host = useRef<HTMLDivElement>(null),

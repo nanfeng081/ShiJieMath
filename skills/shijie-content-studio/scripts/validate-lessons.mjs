@@ -5,6 +5,7 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 
 const args = process.argv.slice(2)
 const rootIdx = args.indexOf('--root')
@@ -51,12 +52,23 @@ if (uiCode && !uiCode.includes('parts.length % 2 === 0')) {
 
 // 4. 解析 src/foundations.ts 里的所有 Lesson 对象
 const foundationsCode = read('src/foundations.ts')
-const trialCode = read('src/Trial.tsx')
+const catalog = fs.existsSync(path.join(root,'src/catalogData.ts')) ? 'src/catalogData.ts' : 'src/Trial.tsx'
+const trialCode = read(catalog)
 const visualCode = read('src/BasicVisual.tsx')
-const recallCode = read('src/recallData.ts')
+const recallPath = path.join(root,'src/recall')
+const recallCode = fs.existsSync(recallPath)
+  ? fs.readdirSync(recallPath).filter(name => name.endsWith('.ts')).map(name => read('src/recall/' + name)).join('\n')
+  : read('src/recallData.ts')
 
 let lessons = {}
 if (foundationsCode) {
+  if (fs.existsSync(path.join(root,'src/foundations/types.ts'))) {
+    try {
+      ;({ foundations: lessons } = await import(pathToFileURL(path.join(root,'src/foundations.ts'))))
+    } catch {
+      errors.push('不能加载拆分后的基础课程数据，请检查 foundations.ts 和各难度文件的导入。')
+    }
+  } else {
   const start = foundationsCode.indexOf('export const foundations')
   const eqIdx = foundationsCode.indexOf('={', start)
   if (start < 0 || eqIdx < 0) {
@@ -68,6 +80,7 @@ if (foundationsCode) {
     } catch (e) {
       errors.push(`解析 src/foundations.ts 数据对象失败：${e.message}`)
     }
+  }
   }
 }
 
@@ -122,7 +135,7 @@ for (const id of ids) {
     errors.push(`[${id}] correct 下标（${L.correct}）超出 options 范围。`)
   }
   if (groupIds.size > 0 && !groupIds.has(id)) {
-    errors.push(`[${id}] 未注册到 src/Trial.tsx 的 groups 白名单中，首页目录将无法显示该知识点！`)
+    errors.push(`[${id}] 未注册到 ${catalog} 的 groups 中，首页目录将无法显示该知识点！`)
   }
   if (visualCode && !visualCode.includes(`'${id}'`) && !visualCode.includes(`"${id}"`)) {
     missingVisual++
@@ -133,8 +146,7 @@ for (const id of ids) {
 }
 
 console.log('=== 拾阶源码 · 跨学科数据校验报告 ===')
-console.log(`校验目录：${root}`)
-console.log(`已扫描 foundations 知识点：${ids.length} 节 | Trial.tsx 已注册 ID：${groupIds.size} 个 | 阶段数：${groupStageCount}`)
+console.log(`已扫描基础知识点：${ids.length} 节 | ${catalog} 已注册 ID：${groupIds.size} 个 | 阶段数：${groupStageCount}`)
 console.log(`自定义互动图覆盖：${ids.length - missingVisual}/${ids.length} | 数值/年份复习题覆盖：${ids.length - missingRecall}/${ids.length}（文科无数值复习属正常）`)
 if (oddDollarCount > 0) console.log(`奇数 $ 提醒：${oddDollarCount} 处（已加 Text 保护则按纯文本安全显示）`)
 

@@ -10,22 +10,36 @@ version = json.loads((root/'package.json').read_bytes())['version']
 html = out/'拾阶数学·2027安徽完整版.html'
 assert json.loads((root/'package-lock.json').read_bytes())['packages']['']['version'] == version
 assert ('ShiJie Content Studio · v'+version) in (root/skill/'SKILL.md').read_text(encoding='utf-8')
-assert html.read_bytes() == (root/'web/index.html').read_bytes()
 assert ('name="version" content="'+version+'"').encode() in html.read_bytes()
 assert ('android:versionName="'+version+'"').encode() in (root/'android-app/AndroidManifest.xml').read_bytes()
 top = {'.gitignore','README.md','LICENSE','THIRD_PARTY_NOTICES.md','assets.mjs','index.html','offline.mjs',
-       'package-lock.json','package.json','playwright.config.ts','server.mjs','tsconfig.json','vite.config.ts','启动学习网页.cmd','web/index.html'}
-dirs = ('src/','skills/','scripts/','research/reuse/gaoshu/','research/reuse/math-viz-demos/','tests/','public/','android-app/src/','android-app/res/','.github/workflows/')
+       'package-lock.json','package.json','playwright.config.ts','server.mjs','tsconfig.json','vite.config.ts','启动学习网页.cmd'}
+dirs = ('src/','skills/','scripts/','curriculum/','guides/','media/','research/reuse/gaoshu/','research/reuse/math-viz-demos/',
+        'tests/','public/','android-app/src/','android-app/res/','.github/workflows/','.github/ISSUE_TEMPLATE/')
 android = {'android-app/AndroidManifest.xml','android-app/build-apk.ps1','android-app/APK更新与打包说明.md'}
 extras = {'AGENTS.md','CLAUDE.md','START_HERE_AI.md','新手使用说明书.md','拾阶跨学科创作套件使用教程.md',
           'scripts/build-offline.mjs','my-materials/README.md','output/README.md'}
-extensions = {'.ts','.tsx','.css','.mjs','.json','.txt','.html','.md','.py','.ps1','.woff2','.webp','.png','.svg','.jpg','.jpeg','.java','.xml','.yml','.cmd'}
+extensions = {'.ts','.tsx','.css','.mjs','.mts','.json','.txt','.html','.md','.py','.ps1','.woff2','.webp','.png','.gif','.svg','.jpg','.jpeg','.java','.xml','.yml','.cmd'}
 def audit(name, data):
     if ('\\' in name or ':' in name or name.startswith('/') or any(part.startswith('.env') for part in name.split('/')) or any(s in ('','.','..','.git','docs','knowledge','node_modules','.local') or s.endswith((' ','.')) for s in name.split('/'))
-        or re.search(r'(?i)(?:\.keystore|\.jks|\.p12|\.pfx|\.pem|\.key|\.env|\.apk|\.zip|\.idsig|\.pyc)$',name)):
+        or re.search(r'(?i)(?:\.keystore|\.jks|\.p12|\.pfx|\.pem|\.key|\.env|\.apk|\.zip|\.idsig|\.pyc|\.dpapi)$',name)):
         raise ValueError('Non-public path: '+name)
     if re.search(rb'(?i)-----BEGIN [A-Z ]*PRIVATE KEY-----|(?:[A-Z]:[\\/]+(?:users|AI|deepseek|documents and settings)[\\/])|/[Uu]sers/[^/]+/|(?:storepass|keypass)\s+["\x27]?[^\s$-]+|pass:[A-Za-z0-9]{6,}\b|gh[pousr]_[A-Za-z0-9]{30,}',data):
         raise ValueError('Review sensitive content: '+name)
+
+audit(html.name, html.read_bytes())
+for asset in (root/'web').rglob('*'):
+    if asset.is_file():
+        audit(asset.relative_to(root).as_posix(),asset.read_bytes())
+
+apk = out/'ShiJieMath-v2027.5.apk'
+if apk.exists():
+    with ZipFile(apk) as application:
+        if application.testzip() or application.read('assets/index.html') != html.read_bytes():
+            raise ValueError('APK ZIP integrity or packaged HTML mismatch')
+        for name in application.namelist():
+            audit(name,application.read(name))
+
 def put(z, name, data):
     # Stable ZIP metadata regardless of OS or checkout time.
     info = ZipInfo(name)
