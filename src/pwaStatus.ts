@@ -20,8 +20,29 @@ function show(text: string, label?: string, onClick?: () => void) {
   action.onclick = onClick || null
 }
 
-function showReady() {
-  show('课程已缓存，可断网学习。', '检查更新', () => void checkForUpdate())
+async function showReady() {
+  if (!registration) return
+  const entry = new URL('index.html', registration.scope)
+  const cached = await caches.match(entry, {
+    cacheName: 'shijie-math-precache-v2-' + registration.scope,
+    ignoreSearch: true,
+  }).catch(() => undefined)
+  if (registration.waiting || acceptedUpdate) return
+  if (cached) show('课程已缓存，可断网学习。', '检查更新', () => void checkForUpdate())
+  else show('本机离线缓存不可用。可联网重新缓存课程。', '重新缓存', () => void refreshCache())
+}
+
+async function refreshCache() {
+  if (!navigator.onLine) {
+    show('联网后可重新缓存课程，或打开已下载的离线 HTML。', '重新缓存', () => void refreshCache())
+    return
+  }
+  try {
+    await registration?.unregister()
+    location.reload()
+  } catch {
+    show('缓存修复暂未完成。', '重试', () => void refreshCache())
+  }
 }
 
 function showUpdate(worker: ServiceWorker) {
@@ -42,7 +63,7 @@ async function checkForUpdate() {
     if (!registration) return await install()
     await registration.update()
     if (registration.waiting) showUpdate(registration.waiting)
-    else if (!registration.installing) showReady()
+    else if (!registration.installing) await showReady()
   } catch {
     show('更新检查失败。仍可学习已缓存的课程。', '重试', () => void checkForUpdate())
   }
@@ -58,7 +79,7 @@ async function install() {
     const watch = (worker: ServiceWorker) => {
       const inspect = () => {
         if (worker.state === 'installed' && navigator.serviceWorker.controller) showUpdate(worker)
-        if (worker.state === 'activated' && !acceptedUpdate) showReady()
+        if (worker.state === 'activated' && !acceptedUpdate) void showReady()
         if (worker.state === 'redundant' && !registration?.waiting) {
           show(registration?.active ? '新版缓存失败。可继续使用已缓存的课程。' : '离线课程尚未缓存完成。',
             '重试', () => void checkForUpdate())
@@ -72,7 +93,7 @@ async function install() {
     })
     if (registration.waiting) showUpdate(registration.waiting)
     else if (registration.installing) watch(registration.installing)
-    else if (registration.active) showReady()
+    else if (registration.active) await showReady()
   } catch {
     show('离线缓存暂不可用。请重试，或下载离线 HTML。', '重试', () => void checkForUpdate())
   }
