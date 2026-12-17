@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 out = root/'delivery'
 skill = 'skills/shijie-content-studio/'
 version = json.loads((root/'package.json').read_bytes())['version']
-html = out/'拾阶数学·2027安徽完整版.html'
+html = out/'拾阶数学·2027新高考全国Ⅰ卷完整版.html'
 assert json.loads((root/'package-lock.json').read_bytes())['packages']['']['version'] == version
 assert ('ShiJie Content Studio · v'+version) in (root/skill/'SKILL.md').read_text(encoding='utf-8')
 assert ('name="version" content="'+version+'"').encode() in html.read_bytes()

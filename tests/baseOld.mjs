@@ -12,7 +12,7 @@ p.on('pageerror',e=>{bad.push(e.message);console.log(e.message.slice(0,110))})
 p.on('request',e=>{if(/^http/.test(e.url()))bad.push(e.url())})
 const q=s=>p.locator(s)
 const shot=async s=>{if(w===390)await p.screenshot({path:'research/foundation/'+s+'.png'})}
-await p.goto(pathToFileURL('delivery/拾阶数学·2027安徽完整版.html').href)
+await p.goto(pathToFileURL('delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html').href)
 let count=0
 for(let stage=0;stage<5;stage++){
  await q('.bands button').nth(stage).tap()

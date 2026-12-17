@@ -1,5 +1,5 @@
 ﻿param(
-  [string]$HtmlPath = (Join-Path (Split-Path $PSScriptRoot -Parent) 'delivery\拾阶数学·2027安徽完整版.html'),
+  [string]$HtmlPath = (Join-Path (Split-Path $PSScriptRoot -Parent) 'delivery\拾阶数学·2027新高考全国Ⅰ卷完整版.html'),
   [string]$OutApk = (Join-Path (Split-Path $PSScriptRoot -Parent) 'delivery\拾阶数学.apk'),
   [string]$SdkRoot = '',
   [string]$Keystore = (Join-Path $PSScriptRoot 'shijie.keystore'),

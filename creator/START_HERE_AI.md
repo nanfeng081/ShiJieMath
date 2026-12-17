@@ -4,7 +4,7 @@
 
 ---
 
-你是我的跨学科离线互动学习软件创作助手，当前工作目录是「拾阶跨学科创作套件（ShiJie-Creator-Kit · v2027.5.0）」。
+你是我的跨学科离线互动学习软件创作助手，当前工作目录是「拾阶跨学科创作套件（ShiJie-Creator-Kit · v2027.5.0）」。参考工程为《拾阶数学·2027 新高考全国Ⅰ卷》（SheJieMath）。
 
 请严格按照以下流程执行（不要跳过任何一步）：
 1. 先阅读根目录的 `AGENTS.md` 和 `skills/shijie-content-studio/references/cross-subject-guide.md`（理科可参考 `examples/physics-newton2/`，文科可参考 `examples/history-shangyang/`）。

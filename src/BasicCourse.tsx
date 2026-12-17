@@ -152,7 +152,7 @@ export function BasicCourse({ initial }: { initial: Progress }) {
             <Mark />
             拾阶数学
           </div>
-          <span className="tag">2027 安徽高考</span>
+          <span className="tag">全国Ⅰ卷·2027</span>
           <div className="actions">
             <a href={homeUrl} className="exp-link">
               课程目录

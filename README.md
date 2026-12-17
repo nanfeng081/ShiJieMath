@@ -2,21 +2,21 @@
 
 <img src="media/logo.png" width="88" alt="拾阶数学">
 
-# 拾阶数学
+# 拾阶数学·2027 新高考全国Ⅰ卷
 
-**会讲解、能动手、纯离线的高中数学互动教材**
+**SheJieMath · 会讲解、能动手、纯离线的高中数学互动教材**
 
-面向 2027 安徽高考（新课标Ⅰ卷）· 0 → 120 分五段阶梯 · 免费 · 无广告 · 无需联网
+面向 2027 新高考全国Ⅰ卷 · 0 → 120 分五段阶梯 · 免费 · 无广告 · 无需联网
 
 [![版本 v2027.5](https://img.shields.io/badge/版本-v2027.5-14785f)](https://github.com/nanfeng081/ShiJieMath/releases/latest)
 [![许可 MIT](https://img.shields.io/badge/许可-MIT-435db7)](LICENSE)
 ![纯离线可用](https://img.shields.io/badge/运行-纯离线可用-2e7d63)
 
-**[在线试用](https://nanfeng081.github.io/ShiJieMath/)** · **[下载安卓版](https://github.com/nanfeng081/ShiJieMath/releases/latest)** · [v2027.5 升级亮点](#v20275-工程重构与多端升级亮点) · [用 AI 复刻到其他学科](#用-ai-复刻一本新教材)
+**[在线试用](https://nanfeng081.github.io/ShiJieMath/)** · **[下载安卓版](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-v2027.5.apk)** · **[下载离线 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-2027-National-I-Full.html)** · [v2027.5 升级亮点](#v20275-工程重构与多端升级亮点) · [用 AI 复刻到其他学科](#用-ai-复刻一本新教材)
 
 <br>
 
-<img src="media/hero.png" width="860" alt="拾阶数学在手机和电脑上的界面">
+<img src="media/hero.png" width="860" alt="拾阶数学手机课程目录（全国Ⅰ卷·2027）与桌面椭圆互动课">
 
 </div>
 
@@ -30,7 +30,7 @@
 |---|---|---|
 | 🌐 | [在线网页版](https://nanfeng081.github.io/ShiJieMath/) | 不用下载，打开就学；苹果 iPhone/iPad 用 Safari「分享 → 添加到主屏幕」即可离线使用 |
 | 📱 | [安卓安装包 APK](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-v2027.5.apk) | 手机安装，断网可用，不需要任何权限 |
-| 💻 | [离线网页文件 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-2027-Anhui-Full.html) | 电脑或手机下载后双击打开，断网可用 |
+| 💻 | [离线网页文件 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-2027-National-I-Full.html) | 电脑或手机下载后双击打开，断网可用 |
 
 <sub>🍎 <b>苹果手机 / iPad</b>：无需额外安装包。在 Safari 打开在线网页版，点击「分享 → 添加到主屏幕」，首次联网看到「课程已缓存，可断网学习」提示后即可纯离线使用，详见 <a href="guides/offline-pages.md">Safari 主屏安装、离线与备份指南</a>。<br>🤖 <b>安卓手机</b>：首次安装需在系统里允许“安装未知来源应用”。v2027.5 延续原有正式签名，可直接覆盖升级并保留原有学习记录。</sub>
 
@@ -64,7 +64,7 @@
 - **完全本地**：零广告、零登录、零联网；学习进度保存在本机，可导出备份。
 
 <details>
-<summary><b>知识模块全景</b>（紧扣人教 A 版与 2024–2026 安徽高考）</summary>
+<summary><b>知识模块全景</b>（以人教 A 版教材与历年真题为基础）</summary>
 
 <br>
 
@@ -143,7 +143,7 @@ npm ci
 node offline.mjs --first
 ```
 
-构建完成后会在 `delivery/拾阶数学·2027安徽完整版.html` 生成完全独立的单文件离线网页。
+构建完成后会在 `delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html` 生成完全独立的单文件离线网页。
 
 单独执行 `npm run build:pages`，在 `web/` 生成 `/ShiJieMath/` 子路径下的 PWA、预缓存与 `demos/` 示例。首次加载等页面提示已缓存，再断网。可用 `node tests/pages-acceptance.mjs --webkit` 在本机用 Chromium 和已安装的 Playwright WebKit 验证。
 

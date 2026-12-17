@@ -24,7 +24,7 @@ await run(node,'skills/shijie-content-studio/scripts/validate-lessons.mjs')
 await run(node,'scripts/course-manifest.mjs','--check')
 await run(node,'scripts/update-demos.mjs','--check')
 for(const args of [[], ['--first'],['--bands'],['--trial']])await run(node,'offline.mjs',...args)
-await run(node,'skills/shijie-content-studio/scripts/smoke-test.mjs','delivery/拾阶数学·2027安徽完整版.html','--ids','fraction,dataTable','--search','函数')
+await run(node,'skills/shijie-content-studio/scripts/smoke-test.mjs','delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html','--ids','fraction,dataTable','--search','函数')
 const server=spawn(node,['server.mjs'],{stdio:['ignore','pipe','inherit']})
 try{
  await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('需要空闲的 4173 端口')})])

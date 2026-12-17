@@ -33,7 +33,7 @@ export default defineConfig(({ mode }) => {
       includeManifestIcons: false,
       registerType: 'prompt',
       manifest: {
-        id: pagesBase, name: '拾阶数学 · 2027 安徽高考', short_name: '拾阶数学',
+        id: pagesBase, name: '拾阶数学·2027 新高考全国Ⅰ卷', short_name: '拾阶数学',
         lang: 'zh-CN', start_url: pagesBase, scope: pagesBase,
         theme_color: '#f7f8f4', background_color: '#f7f8f4', display: 'standalone',
         icons: [

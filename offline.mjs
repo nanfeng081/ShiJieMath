@@ -3,7 +3,7 @@ import fs from 'node:fs'
 const first=process.argv.includes('--first')
 const layered=first||process.argv.includes('--bands')
 const trial=layered||process.argv.includes('--trial')
-const output=first?'delivery/拾阶数学·2027安徽完整版.html':layered?'delivery/拾阶数学·分阶学习.html':trial?'delivery/拾阶数学·互动试读.html':'delivery/拾阶数学.html'
+const output=first?'delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html':layered?'delivery/拾阶数学·分阶学习.html':trial?'delivery/拾阶数学·互动试读.html':'delivery/拾阶数学.html'
 const res=await build({
  configFile:false,publicDir:false,logLevel:'error',mode:'portable',
  define:{'import.meta.env.VITE_FULL_CATALOG':JSON.stringify(trial?'1':'0')},

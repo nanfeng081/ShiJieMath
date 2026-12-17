@@ -487,7 +487,7 @@ export default function Advanced({
             <Mark />
             拾阶数学
           </a>
-          <span className="tag">2027 安徽高考</span>
+          <span className="tag">全国Ⅰ卷·2027</span>
           <div className="actions">
             <a href={homeUrl}>
               <BookOpen size={17} />

@@ -9,7 +9,7 @@ let errors=[]
 p.on('request',r=>{if(r.url().startsWith('http')) errors.push('external')})
 p.on('pageerror',e=>errors.push(e.message))
 await p.addInitScript(()=>{for(const key of ['localStorage','indexedDB'])Object.defineProperty(window,key,{get(){throw new DOMException('Storage disabled','SecurityError')}})})
-await p.goto(pathToFileURL('delivery/拾阶数学·2027安徽完整版.html').href)
+await p.goto(pathToFileURL('delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html').href)
 await p.locator('.cover').tap()
 await p.locator('th button').nth(1).tap()
 await p.locator('.turns button').last().tap()

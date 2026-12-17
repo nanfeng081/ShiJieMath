@@ -5,7 +5,7 @@ const browser=await chromium.launch({channel:'msedge'})
 try{
 const p=await browser.newPage({isMobile:true,offline:true,hasTouch:true,viewport:{width:360,height:780}})
 p.setDefaultTimeout(3700)
-const target=pathToFileURL('delivery/拾阶数学·2027安徽完整版.html').href
+const target=pathToFileURL('delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html').href
 const client=await p.context().newCDPSession(p)
 const q=s=>p.locator(s)
 const shot=async s=>p.screenshot({path:'research/foundation/mob-'+s+'.png'})

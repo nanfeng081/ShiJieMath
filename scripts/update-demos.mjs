@@ -7,12 +7,12 @@ const inlineScript = /(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi
 const version = JSON.parse(readFileSync('package.json','utf8')).version
 for (const name of demos) {
   const path = `skills/shijie-content-studio/examples/${name}/demo-${name}.html`
-  const original = readFileSync(path,'utf8')
+  const original = readFileSync(path,'utf8').replaceAll('\r\n','\n')
   let html = original
   if (name === 'physics-newton2') {
     const oldLab = /(?:function As\(\{id:e\}\)\{[\s\S]*?\}|\/\* shijie-newton-lab:start \*\/[\s\S]*?\/\* shijie-newton-lab:end \*\/)\s*(?=var js=)/
     if (!oldLab.test(html)) throw Error('牛顿实验入口与原生成文件不匹配')
-    html = html.replace(oldLab, () => `/* shijie-newton-lab:start */\nconst As=(${createNewtonLab.toString()})(l);\n/* shijie-newton-lab:end */\n`)
+    html = html.replace(oldLab, () => `/* shijie-newton-lab:start */\nconst As=(${createNewtonLab.toString().replaceAll('\r\n','\n')})(l);\n/* shijie-newton-lab:end */\n`)
   } else {
     // 长史料和图表在窄屏上需要连续阅读，翻页键随文章排版，避免挡住图框。
     const style = '<style id="shijie-history-reading">.trial .focus .turns{position:static}</style>'

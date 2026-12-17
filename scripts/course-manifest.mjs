@@ -12,7 +12,7 @@ import { models, sequence, skills } from '../src/advanced/data.ts'
 import { numeric, recall } from '../src/recallData.ts'
 import { expectedRecallAnswers } from './recall-answers.mjs'
 
-const read = path => readFileSync(path, 'utf8')
+const read = path => readFileSync(path, 'utf8').replaceAll('\r\n', '\n')
 const source = (dir, pattern) => readdirSync(dir).filter(name => pattern.test(name)).map(name => read(dir + '/' + name)).join('\n')
 const errors = []
 const require = (pass, context) => { if (!pass) errors.push(context) }

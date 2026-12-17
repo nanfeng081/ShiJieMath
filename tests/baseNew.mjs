@@ -14,7 +14,7 @@ p.on('pageerror',e=>{bad.push(e.message);console.log(e.message.slice(0,100))})
 p.on('request',e=>{if(/^http/.test(e.url()))bad.push(e.url())})
 const q=s=>p.locator(s)
 const shot=async s=>{if(w===390)await p.screenshot({path:'research/foundation/'+s+'.png'})}
-await p.goto(pathToFileURL('delivery/拾阶数学·2027安徽完整版.html').href)
+await p.goto(pathToFileURL('delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html').href)
 await q('.cover').waitFor()
 await shot('start')
 let count=0

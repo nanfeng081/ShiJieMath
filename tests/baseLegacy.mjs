@@ -19,7 +19,7 @@ for(const w of [390,320,1280]){
  let box=await el.boundingBox()
  for(let k=0;k<=7;k++)await c.send('Input.dispatchTouchEvent',{type:k===0?'touchStart':k===7?'touchEnd':'touchMove',touchPoints:k===7?[]:[{x:box.x+box.width*(.22+.087*k),y:box.y+box.height*.49}]})
  await p.waitForTimeout(120)}
- await p.goto(pathToFileURL('delivery/拾阶数学·2027安徽完整版.html').href)
+ await p.goto(pathToFileURL('delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html').href)
  await p.locator('.cover').waitFor()
  await fit();await shot('home');await tap('40～60');await p.locator('[data-item=normal]').tap()
  for(let i=0;i<11;i++){

@@ -7,7 +7,7 @@
 | 文件 / 目录 | 说明 |
 |---|---|
 | `delivery\拾阶数学.apk` | 最终可安装的安卓 APK |
-| `delivery\拾阶数学·2027安徽完整版.html` | 原始离线单文件 HTML（完全保留不动） |
+| `delivery\拾阶数学·2027新高考全国Ⅰ卷完整版.html` | 原始离线单文件 HTML（完全保留不动） |
 | `android-app\AndroidManifest.xml` | 应用名「拾阶数学」、包名 `com.shijie.mathsteps2027`、零敏感/零联网权限 |
 | `android-app\src\...\MainActivity.java` | 全屏无地址栏 WebView、本地学习记录持久化、硬件加速、系统文档选择器导入导出 JSON 进度、返回键优先收起全屏与防误退逻辑 |
 | `android-app\res\mipmap-*\ic_launcher.png` | 应用桌面图标（Q 版大肥鱼高清大头照，全五档分辨率） |
@@ -31,7 +31,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File ./android-app/build-apk.ps1 
 脚本支持通过 `-SdkRoot`、项目内 `android-sdk/`、`ANDROID_HOME`、`ANDROID_SDK_ROOT` 或 `LocalAppData\Android\Sdk` 自动探测 Android SDK（需完整 `build-tools` 与平台 API 34+）。如果想指定打包另一份 HTML 文件或自定义密钥路径，可传入 `-HtmlPath`、`-OutApk`、`-Keystore`、`-KeyAlias`：
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File ./android-app/build-apk.ps1 -PromptPasswords -HtmlPath './delivery/拾阶数学·2027安徽完整版.html'
+powershell -NoProfile -ExecutionPolicy Bypass -File ./android-app/build-apk.ps1 -PromptPasswords -HtmlPath './delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html'
 ```
 
 > **覆盖安装升级提示**：若未来需要覆盖升级手机上的旧版而不丢失学习记录，只需两步：

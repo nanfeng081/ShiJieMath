@@ -22,7 +22,7 @@ const p=await b.newPage({isMobile:true,hasTouch:true,offline:true,viewport:{widt
 p.setDefaultTimeout(3400)
 const q=s=>p.locator(s)
 const shot=async s=>p.screenshot({path:'research/foundation/'+s+'.png'})
-await p.goto(pathToFileURL('delivery/拾阶数学·2027安徽完整版.html').href)
+await p.goto(pathToFileURL('delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html').href)
 let all=[],routes=0
 for(let stage=0;stage<5;stage++){
  await q('.bands button').nth(stage).tap()

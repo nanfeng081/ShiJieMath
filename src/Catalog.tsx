@@ -53,7 +53,7 @@ export function Catalog({basic,exp,Mark}:{basic:Basic,exp:Progress,Mark:()=>Reac
  const recent=list.find(x=>x.id===last)
  const start=recent||list.find(x=>x.status!=='已完成')||list[0]
  return <div className="catalog">
- <header><div className="wrap top"><div className="brand"><Mark/>拾阶数学</div><small>2027 安徽高考</small></div></header>
+ <header><div className="wrap top"><div className="brand"><Mark/>拾阶数学</div><small>全国Ⅰ卷·2027</small></div></header>
  <main className="wrap">
  <div className="catalog-lead"><div><small><BookOpenCheck size={18}/>{recent?'上次学到':'建议从这里开始'} · {stages[start.stage].short}</small>
  <h1>{start.title}</h1><div>{start.detail}</div></div>

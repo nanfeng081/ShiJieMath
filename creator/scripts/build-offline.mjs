@@ -29,7 +29,7 @@ runStep('准备本地字体与许可', 'node', ['assets.mjs'])
 runStep('1/2 TypeScript 静态类型检查', tscBin, ['--noEmit'])
 runStep('2/2 构建离线单文件 HTML', 'node', ['offline.mjs', '--first'])
 
-const built = path.join(root, 'delivery', '拾阶数学·2027安徽完整版.html')
+const built = path.join(root, 'delivery', '拾阶数学·2027新高考全国Ⅰ卷完整版.html')
 if (!fs.existsSync(built)) {
   console.error('❌ 未找到构建产物：', built)
   process.exit(1)

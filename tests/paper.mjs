@@ -7,7 +7,7 @@ try{await Promise.all([320,390,1280].map(async width=>{
  const p=await b.newPage({offline:true,isMobile:width<600,hasTouch:true,viewport:{width,height:844}})
  p.setDefaultTimeout(3500)
  const q=s=>p.locator(s)
- await p.goto(pathToFileURL('delivery/拾阶数学·2027安徽完整版.html').href)
+ await p.goto(pathToFileURL('delivery/拾阶数学·2027新高考全国Ⅰ卷完整版.html').href)
  await q('.bands button').nth(1).tap()
  await q('.filters button').nth(1).tap()
  for(const [id,row] of Object.entries(expected)){
