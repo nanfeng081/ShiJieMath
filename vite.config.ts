@@ -27,6 +27,7 @@ export default defineConfig(({ mode }) => {
     VitePWA({
       scope: pagesBase,
       injectRegister: false,
+      includeManifestIcons: false,
       registerType: 'prompt',
       manifest: {
         id: pagesBase, name: '拾阶数学 · 2027 安徽高考', short_name: '拾阶数学',
@@ -40,7 +41,8 @@ export default defineConfig(({ mode }) => {
       workbox: {
         cacheId: 'shijie-math',
         importScripts: ['./cache-cleanup.js'],
-        globPatterns: ['**/*.{html,js,css,woff,woff2,ttf,png,webp,svg,txt,webmanifest}'],
+        // 插件会单独加入 manifest。图标和其余静态资源统一从构建目录预缓存。
+        globPatterns: ['**/*.{html,js,css,woff,woff2,ttf,png,webp,svg,txt}'],
         maximumFileSizeToCacheInBytes: 12 * 1024 * 1024,
         cleanupOutdatedCaches: false,
         clientsClaim: true,

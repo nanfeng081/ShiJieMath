@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
-import { mkdir, readFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir } from 'node:fs/promises'
 import { resolve, sep } from 'node:path'
 import { build } from 'vite'
 import { chromium, webkit, expect } from '@playwright/test'
@@ -14,6 +14,10 @@ const root = resolve('web')
 const scope = '/ShiJieMath/'
 const types = {html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',webmanifest:'application/manifest+json',png:'image/png',woff2:'font/woff2',woff:'font/woff',ttf:'font/ttf',webp:'image/webp'}
 const originalWorker = await readFile(resolve(root,'sw.js'),'utf8')
+const cachedPaths = [...originalWorker.matchAll(/url:"([^"]+)"/g)].map(([,path])=>path)
+const siteFiles = (await readdir(root,{recursive:true})).map(path=>path.replaceAll('\\','/'))
+  .filter(path=>/\.[a-z\d]+$/i.test(path)&&!/^sw\.js$|^workbox-.*\.js$/.test(path))
+assert.deepEqual(cachedPaths.sort(),siteFiles.sort())
 const expectFailure = originalWorker.replace('precacheAndRoute([','precacheAndRoute([{url:"missing-probe.html",revision:"test-fail"},')
 assert.notEqual(expectFailure,originalWorker)
 let worker = originalWorker
