@@ -8,11 +8,11 @@
 
 面向 2027 安徽高考（新课标Ⅰ卷）· 0 → 120 分五段阶梯 · 免费 · 无广告 · 无需联网
 
-[![源码版本 2027.5.0](https://img.shields.io/badge/源码版本-2027.5.0-14785f)](https://github.com/nanfeng081/ShiJieMath/releases/latest)
+[![版本 v2027.5](https://img.shields.io/badge/版本-v2027.5-14785f)](https://github.com/nanfeng081/ShiJieMath/releases/latest)
 [![许可 MIT](https://img.shields.io/badge/许可-MIT-435db7)](LICENSE)
 ![纯离线可用](https://img.shields.io/badge/运行-纯离线可用-2e7d63)
 
-**[在线试用](https://nanfeng081.github.io/ShiJieMath/)** · **[下载安卓版](https://github.com/nanfeng081/ShiJieMath/releases/latest)** · [用 AI 复刻到其他学科](#用-ai-复刻一本新教材)
+**[在线试用](https://nanfeng081.github.io/ShiJieMath/)** · **[下载安卓版](https://github.com/nanfeng081/ShiJieMath/releases/latest)** · [v2027.5 升级亮点](#v20275-工程重构与多端升级亮点) · [用 AI 复刻到其他学科](#用-ai-复刻一本新教材)
 
 <br>
 
@@ -28,11 +28,11 @@
 
 | | 方式 | 说明 |
 |---|---|---|
-| 🌐 | [在线网页版](https://nanfeng081.github.io/ShiJieMath/) | 不用下载，打开就学 |
-| 📱 | [安卓安装包 APK](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJieMath-v2027.4.apk) | 手机安装，断网可用，不需要任何权限 |
-| 💻 | [离线网页文件 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJieMath-2027-Anhui-Full.html) | 电脑或手机下载后双击打开，断网可用 |
+| 🌐 | [在线网页版](https://nanfeng081.github.io/ShiJieMath/) | 不用下载，打开就学；苹果 iPhone/iPad 用 Safari「分享 → 添加到主屏幕」即可离线使用 |
+| 📱 | [安卓安装包 APK](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-v2027.5.apk) | 手机安装，断网可用，不需要任何权限 |
+| 💻 | [离线网页文件 HTML](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJieMath-2027-Anhui-Full.html) | 电脑或手机下载后双击打开，断网可用 |
 
-<sub>下载表指向现有公开发布版 v2027.4。安卓首次安装需在系统里允许“安装未知来源应用”。同签名新版可直接覆盖升级，学习记录会保留。</sub>
+<sub>🍎 <b>苹果手机 / iPad</b>：无需额外安装包。在 Safari 打开在线网页版，点击「分享 → 添加到主屏幕」，首次联网看到「课程已缓存，可断网学习」提示后即可纯离线使用，详见 <a href="guides/offline-pages.md">Safari 主屏安装、离线与备份指南</a>。<br>🤖 <b>安卓手机</b>：首次安装需在系统里允许“安装未知来源应用”。v2027.5 延续原有正式签名，可直接覆盖升级并保留原有学习记录。</sub>
 
 [学生试用指南](guides/student-trial.md) · [家教与教师试用建议](guides/tutor-notes.md) · [问题反馈模板](guides/feedback.md) · [Safari 主屏安装、离线和备份恢复](guides/offline-pages.md)
 
@@ -40,9 +40,9 @@
 
 | | 资源 | 说明 |
 |---|---|---|
-| 📦 | [Creator Kit](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Creator-Kit.zip) | **推荐**：完整源码、Skills、示例和教程，一个包就够 |
-| 🧰 | [Dev Resources](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Dev-Resources.zip) | 只要 Skills、工作流和校验脚本时下载（或直接浏览 [`skills/shijie-content-studio/`](skills/shijie-content-studio/)） |
-| 📖 | [中文教程](creator/拾阶跨学科创作套件使用教程.md) | 在线阅读，四步上手（[下载 Markdown](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.4/ShiJie-Creator-Tutorial.md)） |
+| 📦 | [Creator Kit](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJie-Creator-Kit.zip) | **推荐**：完整源码、Skills、示例和教程，一个包就够 |
+| 🧰 | [Dev Resources](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJie-Dev-Resources.zip) | 只要 Skills、工作流和校验脚本时下载（或直接浏览 [`skills/shijie-content-studio/`](skills/shijie-content-studio/)） |
+| 📖 | [中文教程](creator/拾阶跨学科创作套件使用教程.md) | 在线阅读，四步上手（[下载 Markdown](https://github.com/nanfeng081/ShiJieMath/releases/download/v2027.5/ShiJie-Creator-Tutorial.md)） |
 
 ---
 
@@ -82,6 +82,36 @@
 
 ---
 
+## v2027.5 工程重构与多端升级亮点
+
+这一版既让手机、平板、电脑更好用，也把底层源码彻底拆薄理顺——以后无论是自己维护，还是把仓库交给 AI 复刻新学科，读代码、改课程、做验算都更轻快。
+
+### 1. 源码深度瘦身与模块化
+
+原来集中在几个几百上千行大文件里的启动、课程、题图与换数逻辑，现已按职责拆成清爽的小模块，同时保持 **70 节基础课、350 道换数变式与旧版学习进度 100% 兼容**：
+
+| 核心入口文件 | 瘦身前后 | 拆分方式与实际收益 |
+|---|---:|---|
+| `src/main.tsx` | **440 行 → 40 行**（减幅约 91%） | 启动路由与基础课壳、图标、进度逻辑解耦，入口一目了然 |
+| `src/foundations.ts` | **628 行 → 15 行**（减幅约 98%） | 按五段难度拆分课程模块，增改课程不牵动整份大文件 |
+| `src/QuizFigures.tsx` | **1038 行 → 12 行**（减幅约 99%） | 按集合与计算 / 函数 / 几何 / 概率拆分题图，共用 SVG 工具 |
+| `src/recallData.ts` | **85 行 → 22 行**（减幅约 74%） | 换数题按主题拆分、按需计算当轮参数，沿用五轮复习循环 |
+| `src/Trial.tsx` | **200 行 → 105 行**（减幅约 48%） | 课程目录与自定义菜单抽离，AI 二次开发读改更省上下文 |
+
+### 2. 全自动生成、公开可核验的课程清单
+
+- 仓库内置自动生成的 [**课程清单 `curriculum/README.md`**](curriculum/README.md) 与结构化数据 [**`curriculum/catalog.json`**](curriculum/catalog.json)，全量数据透明可查；
+- 覆盖 **112 个课程入口**（70 节基础、27 节进阶、15 个实验或专题）与 **350 道换数变式**，每次构建均通过结构校验与独立算式复核。
+
+### 3. 苹果 PWA 离线适配、多端交互与配套指南
+
+- **苹果 Safari 离线可用**：线上网页版已配置 PWA 清单与全站预缓存，iPhone / iPad「添加到主屏幕」后可断网学习，支持 JSON 进度导出与恢复（见 [Safari 离线与备份指南](guides/offline-pages.md)）；
+- **移动端底部弹出选课面板**：小屏选课、搜索与跨阶切换改为抽屉式面板，单手操作更顺手；
+- **跨学科在线体验与物理受力图修复**：物理《牛顿第二定律》与历史《商鞅变法》同步上线 GitHub Pages，并修复物理受力图在多屏宽下的箭头与标注防重叠问题；
+- **试用指南与纠错反馈模板**：补齐 [学生试用指南](guides/student-trial.md)、[家教与教师试用建议](guides/tutor-notes.md)、[问题反馈模板](guides/feedback.md)，以及 GitHub Issue 模板（[内容纠错](.github/ISSUE_TEMPLATE/content-correction.md) · [使用问题](.github/ISSUE_TEMPLATE/usage-problem.md)）。
+
+---
+
 ## 用 AI 复刻一本新教材
 
 拾阶的整套做法是开源的。把你的教材和真题交给 AI，就能做出一本同样能互动、能离线的新学科教材。
@@ -90,9 +120,9 @@
 
 **1 下载** Creator Kit → **2 放入** 教材与真题 → **3 交给 AI**（Codex、Claude Code、Cursor、Antigravity 等）→ **4 得到** 单文件离线教材
 
-现成示例，可直接打开体验：
-[物理 · 牛顿第二定律](https://nanfeng081.github.io/ShiJieMath/demos/physics-newton2/)（[示例说明](skills/shijie-content-studio/examples/physics-newton2/README.md)） ·
-[历史 · 商鞅变法](https://nanfeng081.github.io/ShiJieMath/demos/history-shangyang/)（[示例说明](skills/shijie-content-studio/examples/history-shangyang/README.md)）
+现成示例，可直接在线体验或打开仓库离线文件：
+- [物理 · 牛顿第二定律（在线体验）](https://nanfeng081.github.io/ShiJieMath/demos/physics-newton2/) · [示例说明](skills/shijie-content-studio/examples/physics-newton2/README.md) · [离线 HTML 文件](skills/shijie-content-studio/examples/physics-newton2/demo-physics-newton2.html)
+- [历史 · 商鞅变法（在线体验）](https://nanfeng081.github.io/ShiJieMath/demos/history-shangyang/) · [示例说明](skills/shijie-content-studio/examples/history-shangyang/README.md) · [离线 HTML 文件](skills/shijie-content-studio/examples/history-shangyang/demo-history-shangyang.html)
 
 延伸阅读：[Agent Skill 主入口](skills/shijie-content-studio/SKILL.md) · [多 AI 接力手册](skills/shijie-content-studio/references/multi-ai-workflow.md) · [跨学科二次开发指南](skills/shijie-content-studio/references/cross-subject-guide.md) · [提示词模板](skills/shijie-content-studio/references/prompt-templates.md)
 
