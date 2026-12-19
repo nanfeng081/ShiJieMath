@@ -4,13 +4,13 @@ description: >-
   Use this skill when creating or adapting a tiered, offline, mobile-first
   interactive textbook for any stage or subject (middle school / Zhongkao,
   primary school, high school physics/chemistry/history/politics/geography) in
-  the style of SheJieMath (拾阶数学), using either the multi-AI cross-subject
+  the style of ShiJieMath (拾阶数学), using either the multi-AI cross-subject
   React adaptation workflow or the data-driven JSON course-pack specification.
 ---
 
 # 拾阶内容工坊（ShiJie Content Studio · v2027.5.0）
 
-将《拾阶数学·2027 新高考全国Ⅰ卷（SheJieMath）》的真实制作方法论、工程规范与跨学科实测经验，沉淀为一套**可直接喂给任意 AI（DeepSeek / GPT / Gemini / Claude / Codex / Antigravity）的开源 Skills 与工作流模板**。
+将《拾阶数学·2027 新高考全国Ⅰ卷（ShiJieMath）》的真实制作方法论、工程规范与跨学科实测经验，沉淀为一套**可直接喂给任意 AI（DeepSeek / GPT / Gemini / Claude / Codex / Antigravity）的开源 Skills 与工作流模板**。
 
 支持两条清晰路线：
 - **路线 A｜基于本仓库源码直接做跨学科二次开发（立即可跑，推荐）**：直接复用本仓库 React + TypeScript 单文件工程改造成物理、化学、历史、政治、地理等离线网页与 APK，保留自由定制交互图形与教学形式的全部灵活性，详见 [cross-subject-guide.md](./references/cross-subject-guide.md)。
